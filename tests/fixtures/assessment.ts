@@ -1,0 +1,16 @@
+import {syntheticCatalog} from './synthetic';
+import {emptyDossier,type Fact,type PublicEvidence,type Academic} from '../../src/facts';
+import type {Catalog} from '../../src/schema';
+import {importBatch,reviewEntry,emptyJournal,type Batch, type Journal} from '../../scripts/credentials/verification';
+export const AS_OF='2026-10-15';
+export function evidence(scope:PublicEvidence['scope']='title'):PublicEvidence{return {id:'fixture:evidence:'+scope,sourceId:'fixture',url:'https://example.org/official-evidence',locator:'TEST-ONLY registry 654321 certificate',checkedAt:AS_OF,authority:'official_registry',scope,decisionId:'test-only-review'};}
+export function fact<T>(value:T,scope:PublicEvidence['scope']='title'):Fact<T>{return {value,original:typeof value==='string'?value:null,state:'verified',evidence:[evidence(scope)],conflicts:[]};}
+export function academic(category:Academic['category']='professional_title',name='Médico cirujano'):Academic{return {id:'fixture:academic:'+name,category,name:fact(name,category==='specialty'?'specialty':category==='professional_title'?'title':'education'),institution:fact('Universidad FICTICIA'),recognizingEntity:null,certifier:null,grantedAt:'2010-01-01',expiresAt:category==='specialty'?'2027-12-31':null,ruleId:null};}
+export function assessmentCatalog(n=4):Catalog{
+ const c=syntheticCatalog(),base=structuredClone(c.professionals[0]),rating=c.ratings[0];c.professionals=[];c.ratings=[];
+ for(let i=0;i<n;i++){const p=structuredClone(base);p.id='fixture:professional:'+i;p.name.value='Profesional FICTICIO '+i;p.dossier=emptyDossier(p.id);p.dossier.identity='confirmed';p.dossier.identifiers=[{authority:'rnpi',number:String(654321+i),confirmed:true,evidence:[evidence('identity')]}];p.dossier.academic=[academic(),academic('specialty','Cardiología')];c.professionals.push(p);c.ratings.push({...rating,id:'fixture:rating:'+i,entityId:p.id,score:[4.8,4.2,4.6,5][i%4],totalCount:100,sampleCount:10,extractedAt:AS_OF});}
+ c.publishedAt=AS_OF;return c;
+}
+export function batch(c=syntheticCatalog()):Batch{return {version:2,origin:{sourceId:'rnpi',name:'RNPI TEST-ONLY',url:'https://rnpi.superdesalud.gob.cl/',policyUrl:'https://www.superdesalud.gob.cl/normativa/circular-ip-n52/',authority:'official_registry',publishAllowed:true,retentionDays:365,grantReference:'TEST-ONLY publication review'},records:[{professionalId:c.professionals[0].id,name:c.professionals[0].name.value,profession:c.professionals[0].profession.value,registryNumber:'654321',registryAuthority:'rnpi',aliases:[],mode:'official_verification',evidenceUrl:'https://rnpi.superdesalud.gob.cl/',recordLocator:'RNPI registry 654321 certificate FICTICIO',checkedAt:AS_OF,academic:[academic()],siteIds:[],services:[],languages:[],populations:[],accessibility:[],offers:[]}]};}
+export const proof={method:'official_certificate_validator' as const,registryMatched:true,nameMatched:true,professionMatched:true,authenticityChecked:true,documentSha256:'a'.repeat(64),certificateCode:'FICTICIO-654321',validationLocator:'TEST-ONLY official validator fixture',validatedAt:AS_OF};
+export function acceptedJournal(c=syntheticCatalog()):Journal{const j=importBatch(emptyJournal(),batch(c));return reviewEntry(j,j.entries[0].id,{action:'accept',reviewer:'TEST-ONLY reviewer',at:AS_OF+'T12:00:00Z',reason:'TEST-ONLY evidence confirmed in fixture',proof});}

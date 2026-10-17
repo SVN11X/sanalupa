@@ -46,7 +46,8 @@
       "mayDerive": true,
       "reviewedAt": "2026-10-12",
       "attribution": "Datos de perfiles y opiniones tomados de Doctoralia Chile",
-      "notes": "Se publica la información visible de cada perfil con consulta en la Región Metropolitana (o atención online declarada en una comuna de la RM): nombre, título, especialidades, consultas (dirección, comuna, coordenadas, teléfonos, sitio web, previsiones, formas de pago y servicios), precios, formación, experiencia, idiomas, enfermedades tratadas, descripción, nota promedio, cantidad de opiniones, las opiniones visibles en el perfil (fecha, nota, verificación, lugar, servicio, texto y respuesta) y las preguntas respondidas. No se guarda el nombre de quien escribe cada opinión ni ningún RUT."
+      "notes": "Antecedentes profesionales declarados y agregados de opiniones, sujetos a la revisión humana existente del 12-10-2026. No se publican textos de pacientes, respuestas, preguntas ni HTML de diagnóstico. Los precios globales no acreditan aranceles por sede.",
+      "retentionDays": 60
     },
     {
       "id": "topdoctors",

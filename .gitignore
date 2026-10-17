@@ -9,3 +9,9 @@ playwright-report/
 reports/*.tmp
 private/
 reports/*-sample-*.html
+
+public/data/manifest.json
+public/data/snapshots/
+reports/data-audit.json
+reports/performance.json
+reports/browser-performance.json

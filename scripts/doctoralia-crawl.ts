@@ -27,10 +27,13 @@ import {specialtyFromSlug} from '../src/specialties';
 import {parseFullProfile, parseSitemap, profileSlug, scrubRut} from './adapters/doctoralia-full';
 import {redactRut, shortHash, streetKey} from './adapters/common';
 import {atomicPublish} from './publish';
+import {publicProfile} from './public-profile';
+import {sourcePolicy} from './sources/registry';
 
 export const USER_AGENT = 'SaludCercaSantiago/1.0 (+https://github.com/SVN11X/sanalupa; directorio de salud de la RM; una consulta cada 2,5 s)';
 
 export type DoctoraliaConfig = {
+  permissions?:{profile:boolean;aggregate:boolean;retain:boolean;deriveAggregate:boolean;patientText:boolean};
   id: 'doctoralia'; name: string; owner: string; baseUrl: string; domains: string[]; policyUrl: string;
   termsReviewedAt: string | null; termsNote: string; publishNotes: string;
   sitemapIndex: string;            // "/sitemap.xml"
@@ -57,7 +60,7 @@ export async function readExclusions(path: string): Promise<Set<string>> {
 }
 
 /** Estado de cada perfil: m = lastmod del sitemap, f = última consulta, s = situación, e = errores seguidos, h = huella de la ficha, x = fuera del sitemap desde. */
-export type ProfileState = {m: string | null; f: string | null; s: 'nuevo' | 'rm' | 'online' | 'fuera' | 'error' | 'baja'; e: number; h: string | null; x: string | null};
+export type ProfileState = {m: string | null; f: string | null; s: 'nuevo' | 'rm' | 'online' | 'fuera' | 'error' | 'baja'; e: number; h: string | null; x: string | null; a?: string | null};
 export type CrawlState = {version: 1; updatedAt: string | null; profiles: Record<string, ProfileState>};
 
 export type CrawlReport = {
@@ -141,27 +144,35 @@ export function buildQueue(st: CrawlState, cfg: DoctoraliaConfig, today: string,
   for (const [slug, p] of Object.entries(st.profiles)) {
     if (p.s === 'baja') continue;
     const age = p.f ? daysBetween(p.f, today) : Infinity;
+    const attemptAge=p.a?daysBetween(p.a,today):age;
     const lo = lastOpinion.get(slug);
     const changed = p.f && ((p.m && p.m.slice(0, 10) > p.f) || (lo && lo.slice(0, 10) > p.f));
     if (p.s === 'nuevo' || !p.f) groups.new.push([slug, -(Date.parse(p.m ?? '1970-01-01') || 0)]);
     // Desapareció del sitemap después de la última lectura: se confirma una vez (un 404 lo da de baja).
     else if (p.x && (p.s === 'rm' || p.s === 'online') && p.f < p.x) groups.missing.push([slug, -age]);
-    else if (p.s === 'error') { if (p.e < cfg.maxErrors && age >= cfg.errorRetryDays) groups.retry.push([slug, -age]); }
+    else if (p.s === 'error') { if (p.e < cfg.maxErrors && attemptAge >= cfg.errorRetryDays) groups.retry.push([slug, -age]); }
     else if ((p.s === 'rm' || p.s === 'online') && changed) groups.changed.push([slug, -age]);
     else if ((p.s === 'rm' || p.s === 'online') && age >= cfg.refreshDays) groups.refresh.push([slug, -age]);
     else if (p.s === 'fuera' && (changed || age >= cfg.outsideRecheckDays)) groups.outside.push([slug, -age]);
   }
-  const order = ['changed', 'new', 'missing', 'retry', 'refresh', 'outside'] as const;
-  const sizes = Object.fromEntries(order.map(k => [k, groups[k].length]));
-  const queue = order.flatMap(k => groups[k].sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0])).map(([slug]) => slug));
+  const order = ['changed','new','missing','retry','refresh','outside'] as const;
+  const sizes=Object.fromEntries(order.map(k=>[k,groups[k].length]));
+  for(const list of Object.values(groups))list.sort((a,b)=>a[1]-b[1]||a[0].localeCompare(b[0]));
+  const cycle=['refresh','changed','missing','new','retry','refresh','new','outside'];
+  const queue:string[]=[];let turn=0;
+  const positions=Object.fromEntries(order.map(k=>[k,0]));
+  while(order.some(k=>positions[k]<groups[k].length)){
+   const desired=cycle[turn++%cycle.length];const key=positions[desired]<groups[desired].length?desired:order.find(k=>positions[k]<groups[k].length)!;
+   queue.push(groups[key][positions[key]++][0]);
+  }
   return {queue, sizes};
 }
 
 export function sourceEntry(cfg: DoctoraliaConfig, reviewedAt: string): Catalog['sources'][number] {
   return {
     id: 'doctoralia', name: cfg.name, owner: cfg.owner, url: cfg.baseUrl + '/', policyUrl: cfg.policyUrl, status: 'enabled',
-    license: `Términos de uso de ${cfg.name} (no es una licencia abierta)`, mayPublish: true, mayRetain: true, mayDerive: true, reviewedAt,
-    attribution: `Datos de perfiles y opiniones tomados de ${cfg.name}`, notes: cfg.publishNotes,
+    license: `Términos de uso de ${cfg.name} (no es una licencia abierta)`, mayPublish: (cfg.permissions??sourcePolicy('doctoralia').permissions).profile, mayRetain: (cfg.permissions??sourcePolicy('doctoralia').permissions).retain, mayDerive: (cfg.permissions??sourcePolicy('doctoralia').permissions).deriveAggregate, reviewedAt,
+    retentionDays:cfg.retentionDays,capabilities:{profiles:(cfg.permissions??sourcePolicy('doctoralia').permissions).profile,aggregates:(cfg.permissions??sourcePolicy('doctoralia').permissions).aggregate,deriveAggregates:(cfg.permissions??sourcePolicy('doctoralia').permissions).deriveAggregate,patientText:false},attribution: `Datos de perfiles y opiniones tomados de ${cfg.name}`, notes: cfg.publishNotes,
   };
 }
 
@@ -188,14 +199,21 @@ export async function runDoctoralia(cfg: DoctoraliaConfig, opts: {
     report.finishedAt = new Date().toISOString();
     await mkdir(paths.reportsDir, {recursive: true});
     await writeFile(join(paths.reportsDir, 'doctoralia.json'), JSON.stringify(report, null, 2) + '\n');
+    const healthPath=join(dirname(paths.state),'provider-health.json');
+    const health=await readJson<Record<string,unknown>>(healthPath,{});
+    const prior=health.doctoralia as {lastAttempt?:string|null;lastSuccess?:string|null;lastFailure?:string|null}|undefined;
+    const attempted=report.requests>0;
+    health.doctoralia={sourceId:'doctoralia',lastAttempt:attempted?report.startedAt:prior?.lastAttempt??null,lastSuccess:report.rm+report.online+report.outside+report.gone>0?report.finishedAt:prior?.lastSuccess??null,lastFailure:['failed','suspended'].includes(report.status)||report.errors>0?report.finishedAt:prior?.lastFailure??null,status:!attempted?'unknown':['failed','suspended'].includes(report.status)||report.errors>0?'failed':'ok',coverage:report.indexRows,limitations:report.reason??'Cobertura parcial; último resultado de mantenimiento, no disponibilidad clínica.'};
+    await writeAtomic(healthPath,JSON.stringify(health,null,2)+'\n');
+
     return report;
   };
-  if (!cfg.termsReviewedAt || now.getTime() - Date.parse(cfg.termsReviewedAt) > 365 * 86400000) {
+  if (!(cfg.permissions??sourcePolicy('doctoralia').permissions).profile || !cfg.termsReviewedAt || now.getTime() - Date.parse(cfg.termsReviewedAt) > 365 * 86400000) {
     report.status = 'skipped'; report.reason = 'terms_review_required';
     return finish();
   }
   const ua = opts.userAgent ?? USER_AGENT;
-  const policy = {domains: cfg.domains, maxRequests: opts.maxRequests ?? cfg.maxRequests, minIntervalMs: Math.max(2500, cfg.minIntervalMs), timeoutMs: cfg.timeoutMs, retries: 1, maxBytes: cfg.maxBytes, userAgent: ua, accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8', maxRedirects: 3};
+  const policy = {domains: cfg.domains, maxRequests: opts.maxRequests ?? cfg.maxRequests, minIntervalMs: Math.max(2500, cfg.minIntervalMs), timeoutMs: cfg.timeoutMs, retries: 1, maxBytes: cfg.maxBytes, userAgent: ua, accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,text/plain;q=0.8', maxRedirects: 3,cache: (cfg.permissions??sourcePolicy('doctoralia').permissions).retain};
   const get = createFetcher(policy, {fetch: deps.fetch, guard: deps.guard, wait: deps.wait});
   const budgetMs = (opts.maxMinutes ?? cfg.maxMinutes) * 60000;
   const outOfTime = () => clock() - started >= budgetMs;
@@ -216,7 +234,7 @@ export async function runDoctoralia(cfg: DoctoraliaConfig, opts: {
   const persist = async (final: boolean) => {
     // Retención: filas sin actualizar en el plazo se retiran (la ficha ya no se puede considerar vigente).
     // El perfil sigue en el estado y vuelve a la cola de refresco: si responde, su fila regresa.
-    if (final) for (const [slug, row] of book.rows) if (daysBetween(row.f, today) > cfg.retentionDays) {
+    if (final && !['failed','suspended'].includes(report.status) && report.fetched>0) for (const [slug, row] of book.rows) if (daysBetween(row.f, today) > cfg.retentionDays) {
       book.rows.delete(slug); await rm(PROFILE_FILE(paths.profilesDir, slug), {force: true}); report.removed++; dirty = true;
     }
     // Una fila con algo parecido a un RUT (por ejemplo, dentro de una ruta) se retira en vez de detener todo.
@@ -275,13 +293,13 @@ export async function runDoctoralia(cfg: DoctoraliaConfig, opts: {
             }
           } catch (e) {
             if (e instanceof ProviderError && /^(access_denied|rate_limited|network_or_timeout|quota)/.test(e.reason)) throw e;
-            report.sitemaps.failed++; log(`sitemap ${u}: ${String(e)}`);
+            report.sitemaps.failed++; log('sitemap: parse_or_access_error');
           }
         }
         sitemapsComplete = wanted.length > 0 && ok === wanted.length;
       } catch (e) {
         if (e instanceof ProviderError && /^(access_denied|rate_limited|network_or_timeout|quota)/.test(e.reason)) throw e;
-        report.sitemaps.failed++; log(`índice de sitemaps: ${String(e)}`);
+        report.sitemaps.failed++; log('sitemap_index: parse_or_access_error');
       }
     }
     report.sitemaps.profiles = seen.size;
@@ -304,7 +322,7 @@ export async function runDoctoralia(cfg: DoctoraliaConfig, opts: {
       if (report.fetched >= limit) { report.stoppedBy = 'limit'; break; }
       if (outOfTime()) { report.stoppedBy = 'time'; break; }
       const url = `${cfg.baseUrl}/perfil/${slug}`;
-      const st = state.profiles[slug];
+      const st = state.profiles[slug];st.a=today;
       if (!allowed(url)) {
         st.s = 'fuera'; st.f = today;
         if (book.rows.delete(slug)) { dirty = true; report.removed++; await rm(PROFILE_FILE(paths.profilesDir, slug), {force: true}); }
@@ -319,21 +337,15 @@ export async function runDoctoralia(cfg: DoctoraliaConfig, opts: {
           await rm(PROFILE_FILE(paths.profilesDir, slug), {force: true});
           continue;
         }
-        if (e instanceof ProviderError && /^http_\d+$/.test(e.reason)) { st.s = 'error'; st.e++; st.f = today; report.errors++; continue; }
+        if (e instanceof ProviderError && /^http_\d+$/.test(e.reason)) { st.s = 'error'; st.e++; report.errors++; continue; }
         throw e;
       }
       report.fetched++;
-      const profile = parseFullProfile(html, url);
+      let profile = parseFullProfile(html, url);
       const valid = profile ? DoctoraliaProfileSchema.safeParse(profile) : null;
       if (!profile || !valid?.success) {
-        st.s = 'error'; st.e++; st.f = today; report.errors++;
-        if (report.samples.length < 3) {
-          const file = `doctoralia-sample-${report.samples.length + 1}.html`;
-          await mkdir(paths.reportsDir, {recursive: true});
-          await writeFile(join(paths.reportsDir, file), redactRut(scrubRut(html)));
-          report.samples.push(file);
-        }
-        if (valid && !valid.success) log(`${slug}: ficha inválida ${valid.error.message.slice(0, 300)}`);
+        st.s = 'error'; st.e++; report.errors++;
+        log(`${slug}: profile_schema_changed (sin HTML ni valores de la respuesta)`);
         continue;
       }
       st.e = 0; st.f = today;
@@ -356,6 +368,7 @@ export async function runDoctoralia(cfg: DoctoraliaConfig, opts: {
         await rm(PROFILE_FILE(paths.profilesDir, slug), {force: true});
         continue;
       }
+      if(!(cfg.permissions??sourcePolicy('doctoralia').permissions).aggregate){entry.row.r=[null,null];entry.row.v=0;entry.row.l=null;profile.rating={score:null,count:null,scaleMin:1,scaleMax:5,tags:[]};}
       const rowOk = IndexRowSchema.safeParse(entry.row);
       const sitesOk = entry.sites.every(s => IndexSiteSchema.safeParse(s).success);
       if (!rowOk.success || !sitesOk) { st.s = 'error'; st.e++; report.errors++; log(`${slug}: fila inválida`); continue; }
@@ -369,6 +382,8 @@ export async function runDoctoralia(cfg: DoctoraliaConfig, opts: {
         text = text.replace(new RegExp(RUT.source, 'g'), '[RUT omitido]');
         if (!DoctoraliaProfileSchema.safeParse(JSON.parse(text)).success) { book.rows.delete(slug); dirty = true; st.s = 'error'; st.e = cfg.maxErrors; report.errors++; await rm(PROFILE_FILE(paths.profilesDir, slug), {force: true}); continue; }
       }
+      try{text=JSON.stringify(publicProfile(DoctoraliaProfileSchema.parse(JSON.parse(text))))+'\n';}
+      catch{book.rows.delete(slug);dirty=true;st.s='error';st.e++;report.errors++;continue;}
       const hash = shortHash(text);
       if (hash !== st.h) { await writeAtomic(PROFILE_FILE(paths.profilesDir, slug), text); st.h = hash; report.written++; }
       else report.unchanged++;
@@ -382,7 +397,7 @@ export async function runDoctoralia(cfg: DoctoraliaConfig, opts: {
       report.stoppedBy = /^(access_denied|rate_limited)/.test(reason) ? 'blocked' : 'error';
       report.status = report.stoppedBy === 'blocked' ? 'suspended' : 'failed';
       report.reason = reason;
-      log(`doctoralia: ${reason}${e instanceof ProviderError ? '' : ' ' + String(e)}`);
+      log(`doctoralia: ${reason}`);
     }
   }
   report.requests = get.stats().requests;
@@ -401,7 +416,7 @@ export async function runDoctoralia(cfg: DoctoraliaConfig, opts: {
     }
     if (report.status === 'unchanged' && (report.written || report.removed)) report.status = 'published';
   } catch (e) {
-    report.status = 'failed'; report.reason = report.reason ?? 'persist_failed'; log(`doctoralia: no se pudo guardar ${String(e)}`);
+    report.status = 'failed'; report.reason = report.reason ?? 'persist_failed'; log('doctoralia: persist_failed');
   }
   return finish();
 }

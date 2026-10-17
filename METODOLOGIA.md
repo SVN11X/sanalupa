@@ -1,62 +1,70 @@
-# Metodología
+# Evaluación contextual v2
 
-## Tres dimensiones independientes
+Modelo ejecutable: src/scoring/, versión sanalupa-context-2.0.0. Las mismas funciones puras se usan en mantenimiento, navegador, worker y pruebas. La fecha de evaluación pertenece al snapshot; una compilación no renueva la fecha de su evidencia.
 
-Credenciales: evidencia oficial sobre título y especialidad. Experiencias: satisfacción agregada informada por una fuente autorizada para una entidad concreta. Conveniencia: dirección, comuna, sede, distancia, contacto y datos de esa consulta. No se afirma excelencia clínica ni “mejores médicos” objetivamente.
+## Identidad, título y alcance
 
-El catálogo inicial contiene 18 **lugares de atención**, no profesionales. OSM `healthcare=doctor` describe una consulta; el normalizador no lo transforma en una persona. Tampoco convierte el nombre de un hospital que contiene “Doctor” en un perfil.
+Una persona canónica conserva IDs de fuente, alias revisados, registros con autoridad y hechos por elemento. Las uniones automáticas requieren un registro confirmado de la misma autoridad, identidad compatible y ausencia de contradicciones en todo el grupo. Nombre y clínica compartidos generan candidatos de revisión. Una cadena de coincidencias no puede unir dos números oficiales incompatibles de una autoridad.
 
-## Geografía
+La fusión resuelve credenciales y especialidades según evidencia y alcance; no conserva arbitrariamente las de la primera ficha. Revertir una decisión y reconstruir desde los orígenes separa sus efectos. Las reseñas de centros nunca se heredan a sus profesionales.
 
-Criterio operativo basado en la [publicación INE–Subdere–Sectra de 2020](https://www.ine.gob.cl/sala-de-prensa/prensa/general/noticia/2020/09/04/ine-subdere-y-sectra-presentan-metodolog%C3%ADa-para-definir-las-%C3%A1reas-funcionales-en-chile): comunas de provincia de Santiago más San Bernardo, Puente Alto, Padre Hurtado, Peñaflor y Colina. Se usan comunas completas para filtrar, decisión del proyecto, sin afirmar que toda su superficie sea urbana ni que sea una delimitación oficial nueva de 2026.
+Se distinguen título, grado académico, especialidad, subespecialidad, diplomado, curso y formación sin clasificar. Dr./Dra. no es un doctorado. Una declaración se conserva como tal. No se calculan años de ejercicio restando el año de titulación.
 
-**37 comunas iniciales:** Santiago, Cerrillos, Cerro Navia, Conchalí, El Bosque, Estación Central, Huechuraba, Independencia, La Cisterna, La Florida, La Granja, La Pintana, La Reina, Las Condes, Lo Barnechea, Lo Espejo, Lo Prado, Macul, Maipú, Ñuñoa, Pedro Aguirre Cerda, Peñalolén, Providencia, Pudahuel, Quilicura, Quinta Normal, Recoleta, Renca, San Joaquín, San Miguel, San Ramón, Vitacura, Puente Alto, San Bernardo, Padre Hurtado, Peñaflor, Colina.
+## Contexto y dimensiones
 
-**15 adicionales, solo al ampliar a RM:** Alhué, Buin, Calera de Tango, Curacaví, El Monte, Isla de Maipo, Lampa, María Pinto, Melipilla, Paine, Pirque, San José de Maipo, San Pedro, Talagante, Tiltil. Cambiar el alcance no añade automáticamente datos.
+Sin profesión, especialidad o servicio no hay nota universal. Los criterios no solicitados se desactivan antes de evaluar a cualquier candidato; los pesos restantes se normalizan para todos por igual.
 
-## Modelo y procedencia
+| Dimensión | Peso inicial | Conversión a [0,1] |
+|---|---:|---|
+| Coincidencia | 45 % | Media de profesión/especialidad/servicio/población activos: coincidencia documentada 1, contradicción explícita 0, ausencia null. |
+| Opiniones | 20 % | Media regularizada de una fuente y escala, normalizada desde su mínimo al máximo. |
+| Cercanía o modalidad | 15 % | Modalidad y comuna documentadas: 1 o 0; distancia: max(0, 1-km/30), radio configurable. |
+| Precio y cobertura | 10 % | Precio exacto <= presupuesto: 1; si lo excede: max(0, 1-(precio-presupuesto)/max(presupuesto,1)). Convenio: 1 si está documentado; en otro caso null. |
+| Otras preferencias | 10 % | Idioma/accesibilidad: coincidencia 1, dato contrario 0, ausencia null. Fecha disponible <= fecha pedida: 1; posterior: 0. |
 
-`src/schema.ts` valida colecciones separadas: organizaciones, sedes, profesionales, credenciales, fuentes y valoraciones. Se rechazan IDs repetidos, referencias inexistentes, sedes duplicadas, campos privados extra, escalas erróneas y publicaciones sin fuente habilitada con licencia. Cada hecho tiene evidencia propia; fechas de consulta y edición son diferentes. Fecha de la última reseña es `null` cuando no se conoce. Datos ausentes son `null`, sin sustitución por cero.
+Son decisiones de diseño, sin validación clínica. No se otorgan puntos por universidad prestigiosa, edad, sexo, nacionalidad, fotos, publicidad, seguidores, badges, número de perfiles, cursos o publicaciones.
 
-OSM es una fuente comunitaria: `source_record` significa que un atributo existe en ese registro; no significa que se verificó clínicamente. `declared` identifica información anunciada, `official` evidencia oficial y `pending` información pendiente. La interfaz rotula los servicios y las coordenadas de centros como cartográficos.
+Cada subcriterio activo tiene igual peso dentro de su dimensión. Si falta uno, la dimensión queda desconocida: publicar más campos no multiplica una ventaja. Los datos positivos de servicios, precios o convenios no se heredan desde toda la clínica.
 
-## Identidad y especialidades
+Los precios solo puntúan con servicio, modalidad y oferta inequívoca; con varias sedes se necesita precisar la oferta. «Desde» es un límite inferior. Los precios globales de Doctoralia se conservan como declaraciones con sede y modalidad desconocidas; no se asignan a cada dirección. Un enlace de reserva no acredita un horario disponible.
 
-No hay fusiones automáticas por nombre. `sameIdentity` requiere evidencia oficial de la misma fuente, un número de registro oficial coincidente, nombre y profesión. Una URL genérica de RNPI no basta. Un caso ambiguo conserva registros separados hasta revisión. No se publica el RUT; un identificador sensible necesario para consulta se mantiene en trabajo privado transitorio.
+## Opiniones
 
-Especialidad `advertised`: anunciada y atribuida; no implica inscripción oficial. `registered`: solo con evidencia oficial. Estado `verified` exige alcance y fecha; puede referirse solo al título, por lo que no se deducen especialidades adicionales. No se infiere experiencia desde titulación, convenios desde la clínica o tarifas desde otra sede.
+Para una fuente, escala y cohorte de profesión/especialidad explícita:
 
-## Búsqueda
+B = (vR + mC) / (v + m)
 
-Normalización local de tildes, mayúsculas y puntuación. Un catálogo controlado reconoce especialidades y comunas; hasta un error de edición en términos de seis caracteres o más. Fuse.js tolera errores en nombres/direcciones con umbral 0,34. La consulta original y su interpretación son visibles. “Dolor de pecho” no selecciona una especialidad: no hay diagnóstico ni LLM remoto.
+R es la media publicada; v es el total de opiniones informado por la fuente, no la muestra de textos; C es la media de pares ponderada por sus totales, excluyendo al evaluado. m=20, mínimo del perfil=5, mínimo de pares distintos=3. Una cohorte insuficiente devuelve null. Se consideran especialidades secundarias; la cohorte se construye sobre el catálogo completo, nunca sobre el filtro visible de comuna o favoritos.
 
-Filtros explícitos prevalecen sobre la comuna/especialidad reconocidas en texto. La categoría centros usa servicios solo si el atributo OSM los indica. La lista es completa aunque el mapa no cargue; registros sin coordenadas no tienen marcador y continúan en la lista.
+Los snapshots repetidos se deduplican por persona y fuente, conservando el agregado más reciente. No se mezclan fuentes o escalas. La dimensión normaliza (B-min)/(max-min). Los promedios redondeados no justifican varianzas, tendencias, intervalos o acusaciones de fraude. No se analiza sentimiento como calidad clínica. El helper bayesianScore v1 permanece exportado por compatibilidad; el evaluador y el orden de opiniones usan scoreReviews v2.
 
-## Orden y opiniones
+## Ausentes, comparabilidad y confianza
 
-Nombre A–Z es el orden predeterminado; distancia requiere una ubicación otorgada de forma explícita. El control de valoraciones está desactivado en el catálogo inicial. No se suma automáticamente entre plataformas, no se transfiere una puntuación de organización/sede a una persona y el texto de las opiniones no influye en el orden (solo se muestra en la ficha).
+Para pesos activos normalizados:
 
-Con fuente autorizada para publicación **y derivación**, se utiliza:
+- coverage = suma de pesos con valores utilizables.
+- provisionalScore = 100 × suma(w×valor conocidos) / coverage.
+- Sin cobertura, ambos cálculos quedan null.
 
-`S = [v/(v+m)] R + [m/(v+m)] C`
+El provisional no ordena personas. score exige identidad y título contrastados, coincidencia obligatoria confirmada, sin conflictos materiales y cobertura >=0,80. comparabilityKey incluye contexto, máscara conocida, fuente/escala/cohorte, configuración, modelo y snapshot. Solo se ordena dentro de una clave común. Los grupos no forman una clasificación total; ocultar un dato desfavorable retira al perfil de su grupo anterior. Diferencias <=1 punto comparten rango, sin desempate por popularidad.
 
-- `R`: media del profesional, `v`: total informado por la fuente.
-- `C`: media ponderada por conteo de al menos 3 profesionales con conteo positivo de la misma fuente, escala y grupo comparable definido al importar. Ese grupo debe documentar criterios coherentes como especialidad/territorio, nunca depender de la consulta del visitante.
-- `m = 20`: regularización elegida por diseño para reducir influencia de pocos votos; no recomendación clínica ni parámetro científicamente calibrado.
-- Mínimo inicial de 5 opiniones para puntuar, configurable 1–1000. El mínimo es una preferencia de orden, no elimina profesionales de la búsqueda.
+La confianza usa identidad, autoridad pertinente, contradicciones, actualidad y cobertura/representatividad disponible; no depende del valor de la nota. No es una probabilidad calibrada. La evidencia desconocida nunca significa mala calidad ni ejercicio ilegal. Una restricción exige evidencia oficial vigente, identidad resuelta, profesión y alcance pertinentes; no se infiere de ausencia, red caída o una fecha de vencimiento aislada.
 
-Si faltan permisos, grupo comparable, volumen o escala válida, no se calcula S. Sin puntuación se ordena después de los comparables por nombre y permanece encontrable por otros órdenes. No se normalizan ni mezclan escalas automáticamente; cada fuente se elige por separado. Una muestra pequeña no sirve para inferir tendencias o fecha reciente de todas las opiniones.
+## Ejemplo ficticio y sensibilidad
 
-## Coordenadas, mapa y privacidad
+Persona con identidad/título contrastados, coincidencia 1, R=4,8/5, v=100 y tres pares con C=4,6:
 
-Todas las coordenadas iniciales son aproximadas. Los nodos OSM tienen precisión física desconocida; los edificios usan promedio de vértices únicos, no entrada de pacientes. Se comprueba formato, rango RM y comuna del atributo de origen. No se ejecutó cotejo poligonal de cada comuna ni inspección física; se documenta como límite.
+- B=(480+92)/120=4,7667; dimensión opiniones=(4,7667-1)/4=0,94167.
+- Solo coincidencia/opiniones activas: pesos 45/65 y 20/65; score=98,21, cobertura 1.
+- Añadiendo distancia 15 km con radio 30: pesos 45/80, 20/80 y 15/80; score=89,17.
+- Si faltan opiniones en ese último contexto, cobertura=0,75: score=null; provisional=87,50 sobre coincidencia y cercanía. No obtiene posición.
 
-Distancia Haversine con radio terrestre 6371 km, redondeada a 0,1 km; línea recta. Sin ambas coordenadas, `null`. La geolocalización queda en memoria y no se centra el mapa en el visitante. Las teselas encuadran sedes y el navegador envía su IP/Referer al proveedor. Se cargan tras pulsar Ver mapa, sin precarga ni mapas offline. El proveedor se configura en `public/data/map-config.json`; actualmente solo se permite OSMF. Cambiarlo exige revisar política, atribución y lista permitida.
+Con peso bruto de opiniones 10/20/30 frente a coincidencia 45, la nota del primer ejemplo es 98,94/98,21/97,67. No implica que la atención cambie: cambia la preferencia del modelo.\n\nCon m=10/20/40, B=4,7818/4,7667/4,7429. El informe score:report ejecuta esa variación sobre el catálogo. Las pruebas verifican pesos iguales, invariantes y claves separadas. Cambiar pesos es una nueva configuración y debe contrastarse por grupo, nunca venderse como mejora clínica.
 
-## Fallos, antigüedad y retiro
+## Estados y actualidad
 
-Validación antes de escritura y reemplazo con archivo temporal y rename en el mismo directorio. Fallos conservan el último catálogo únicamente si todas sus fuentes permiten retenerlo. La fecha no se actualiza al fallar ni al ejecutar solo validación. Antigüedad >30 días produce aviso; evidencia por campo mantiene sus propias fechas.
+missing: no consta; declared: aportado por una fuente; verified: contrastado con autoridad para ese elemento; conflicted: evidencias incompatibles; stale: requiere refresco; unavailable: fuente o dato no disponible. null se conserva.
 
-403/401/406 suspenden el proveedor. 429 conserva Retry-After como fin de suspensión y no hace más solicitudes en esa tarea. Timeouts/5xx tienen un reintento; cuotas y bytes están limitados. Sin rotación de IP, identidad o endpoint, ni acceso a login/CAPTCHA. El log guarda códigos de fallo, IDs y conteos, sin respuestas privadas.
+Políticas iniciales: tarifas/convenios 30 días, sedes 60, servicios 90, idiomas/accesibilidad 180, identidad/especialidad 365, restricciones 7. Los títulos y fechas históricas no caducan por falta de refresco, sujetos a derechos de retención de la fuente. Consultar sin éxito no renueva evidencia.
 
-Un elemento desaparecido o una baja >25% detiene la actualización. El administrador revisa el cambio y, si confirma retiro, elimina relaciones, añade su ID a `removedIds` y publica un catálogo autorizado mediante el importador. No debe mantenerlo activo indefinidamente. Véase `docs/AMPLIAR.md`.
+La tabla normativa cl-ds18-2025/review-2026-10-15 trata la prórroga de certificaciones que vencían el 31-12-2025. Requiere revisión periódica de la normativa; una regla sin revisión suficiente queda pendiente y nunca se convierte por sí sola en una prohibición de ejercer.

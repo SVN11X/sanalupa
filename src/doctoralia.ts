@@ -71,7 +71,7 @@ export const DoctoraliaProfileSchema = z.object({
     reply: z.object({text: Text, date: DateOnly.nullable()}).nullable(),
   })),
   qna: z.object({count: z.number().int().nonnegative().nullable(), url: z.string().nullable(), items: z.array(z.object({topic: Short.nullable(), question: Text, answer: Text.nullable()}))}),
-});
+}).strict();
 
 /** Consultas presenciales dentro de la Región Metropolitana (las que se publican como sedes). */
 export function rmConsultations(p: Pick<DoctoraliaProfile, 'consultations'>): DoctoraliaConsultation[] {
@@ -159,10 +159,11 @@ export type CatalogParts = Pick<Catalog, 'professionals' | 'sites' | 'organizati
 export function expandIndex(input: DoctoraliaIndex): CatalogParts {
   const ix = dedupeSites(input);
   const checked = ix.generatedAt ?? '1970-01-01';
-  const siteEv: EvidenceType = {sourceId: DOCTORALIA_ID, url: DOCTORALIA_BASE + '/', checkedAt: checked.slice(0, 10), sourceUpdatedAt: null, statement: 'source_record'};
+  const siteChecks=new Map<string,string>();for(const row of ix.professionals)for(const key of row.k)if(row.f>(siteChecks.get(key)??''))siteChecks.set(key,row.f);
   const sites = new Map<string, SiteType>();
   const organizations = new Map<string, Catalog['organizations'][number]>();
   for (const [key, org, name, street, commune, lat, lon] of ix.sites) {
+    const siteEv:EvidenceType={sourceId:DOCTORALIA_ID,url:DOCTORALIA_BASE+'/',checkedAt:siteChecks.get(key)??checked.slice(0,10),sourceUpdatedAt:null,statement:'source_record'};
     const orgId = `org:${DOCTORALIA_ID}:${org}`;
     if (!organizations.has(orgId)) organizations.set(orgId, {id: orgId, name: {value: name, evidence: siteEv}});
     const point = lat !== null && lon !== null && inRegion({lat, lon}) ? {lat, lon} : null;
@@ -213,10 +214,11 @@ export function mergeIndexIntoCatalog(c: Catalog, ix: DoctoraliaIndex | null): C
   const source = c.sources.find(s => s.id === DOCTORALIA_ID);
   if (!ix || !source || source.status !== 'enabled' || !source.mayPublish || !source.license) return c;
   const parts = expandIndex(ix);
+  parts.ratings=source.capabilities?.aggregates===false?[]:parts.ratings.map(r=>({...r,mayDerive:source.mayDerive&&source.capabilities?.deriveAggregates!==false}));
   if (!parts.professionals.length) return c;
   const own = (id: string) => id.startsWith(DOCTORALIA_ID + ':') || id.startsWith(`org:${DOCTORALIA_ID}:`);
   return {
-    ...c,
+    ...c,publishedAt:ix.generatedAt&&ix.generatedAt>c.publishedAt?ix.generatedAt:c.publishedAt,
     professionals: [...c.professionals.filter(p => !own(p.id)), ...parts.professionals],
     sites: [...c.sites.filter(s => !own(s.id)), ...parts.sites],
     organizations: [...c.organizations.filter(o => !own(o.id)), ...parts.organizations],

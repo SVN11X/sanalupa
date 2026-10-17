@@ -1,86 +1,83 @@
-# Validación de la entrega
+# Validación de la entrega v2
 
-Fecha: 07-10-2026. Node.js 24.19.0 / npm 11.9.0. Resultado registrado después de las correcciones y la compilación final.
+Revisión iniciada el 15-10-2026 (Chile); entrega adaptada el 17-10-2026. Última ejecución de navegador: 2026-10-17T23:14:17.493Z UTC (20:14 en Chile). Base actual: 8cfbdecda2fe5656fea3dbf25a7627703b74b5e7. Rama de trabajo local: mejora/verificacion-actualizada. No se hizo push ni despliegue.
 
-## Ejecutado
+## Comprobaciones ejecutadas
 
-| Comprobación | Evidencia real | Resultado |
-|---|---|---|
-| Instalación | `npm install --no-fund --no-audit`, dependencias y lockfile generados | 38 paquetes instalados |
-| TypeScript y bundle | `npm run build` (`tsc --noEmit && vite build`) | Compilación correcta; Vite 8.3.3 |
-| Unidad / integración de datos | `npm test` | **28 pruebas pasaron, 0 fallaron, 0 omitidas** |
-| Catálogo público | `npm run validate` | 18 sedes, 0 profesionales, 0 valoraciones; esquema válido |
-| Actualización sin proveedor | `npm run update:data` | `validate_only`, 18 procesados, 0 altas/cambios/retiros; fecha conservada |
-| Calidad básica | `npm run report` | 0 sedes sin comuna, 0 sin coordenadas; 4 fuentes pendientes |
-| Preparación de pruebas de navegador | `npm run test:e2e -- --list` | 10 casos identificados; **no equivale a ejecución** |
-| Recursos bajo subdirectorio | Prueba de referencias en `dist/index.html` y archivos reales | URLs relativas, recursos presentes, sin fixtures sintéticos en bundles |
-| Permisos / ausencia de datos sensibles | Esquema estricto, chequeo de fixtures/secrets/IDs y prueba sobre catálogo público | Sin RUT ni datos de pacientes; fixtures separados |
-
-Cobertura de las 28 pruebas: comunas/tildes, interpretación y búsqueda, entidades separadas, homónimos (nombre o URL genérica no fusionan), no heredar reseñas de clínica, campos nulos, puntuación bayesiana y pocos datos, escalas/conteos, distancia, fuentes sin permiso, evidencia oficial, estructura vacía/cambiada, URLs privadas/inseguras, DNS/domino permitido, 403/429/timeout/cuotas/tamaño, publicación atómica con fallo de rename, retención, bajas masivas y bloqueo de datos sintéticos incluso si se copian fuera de fixtures.
-
-La prueba de publicación atómica utiliza datos sintéticos y un directorio temporal. Las pruebas de fallos de proveedores usan mocks, no respuestas privadas. No se publican capturas o métricas inventadas.
-
-## Fuentes efectivamente recuperadas
-
-Se obtuvo un extracto real pequeño de OSM y dos elementos de sede adicionales. Se sanitizó para eliminar usuarios/UIDs, fotografías, teléfonos y metadatos irrelevantes. El extracto reproducible está en `docs/osm-extract.json`; cada registro tiene su URL y fecha de edición de origen. Esto verifica existencia cartográfica, no atención clínica actual.
-
-Se revisaron documentos oficiales de licencias/políticas OSM, fuentes sanitarias, Google, Apify, Outscraper, GitHub y normativa chilena; sus URLs y fecha están en `FUENTES.md`. Dos contactos se cotejaron con fuentes institucionales indexadas. No se solicitaron accesos privados ni se utilizó un RUT.
-
-## No ejecutado / sin comprobar
-
-- **Navegador real y revisión visual 360/768/1280:** la apertura de navegador quedó sin respuesta y fue interrumpida; la instalación de Chromium automatizado falló porque la descarga no produjo un ZIP válido. No hay capturas reales que entregar.
-- **Playwright / axe:** suite incluida, configuración cargada y 10 pruebas enumeradas, pero no ejecutadas. No se declara cumplimiento WCAG ni ausencia de errores de consola en ejecución real.
-- **Mapa completo:** sin comprobación de teselas, clics y sincronización en navegador. La suite bloquea descargas reales de teselas en QA por política del proveedor.
-- **GitHub Pages / Actions:** no desplegado ni probado en una cuenta externa; archivos incluidos para hacerlo. La compatibilidad de recursos relativos se comprobó en el bundle local, no en una URL pública.
-- **Overpass remoto:** 504/timeouts observados. Actualizador desactivado; revisión operativa/robots pendiente. No se declara extracción periódica funcionando.
-- **API RNPI, directorios personales y agregación de reseñas:** sin autorizaciones/credenciales. No se probaron ni activaron. El catálogo personal real queda vacío.
-- **Contactos:** identidad y dirección cotejadas mediante fuentes institucionales indexadas; las cargas HTTP directas no se pudieron completar. Sin prueba de reservas.
-- **Comunas/precisión física:** no cotejo punto-en-polígono por cada sede ni verificación presencial de entradas; coordenadas rotuladas aproximadas.
-
-## Continuar las comprobaciones
-
-En un entorno de desarrollo con navegador disponible:
-
-```bash
-npm ci
-npm run build
-npm test
-npx playwright install chromium
-npm run test:e2e
-```
-
-También se incluye el workflow manual **Comprobar navegador** para un repositorio público. Revisa la consola, red y teselas durante una visita humana; confirma contacto/dirección en la fuente. No reintroduzcas descargas de teselas por bots.
-
-La evidencia disponible demuestra compilación y lógica de datos correctas. **No demuestra todavía el flujo completo en navegador ni un catálogo real de profesionales con opiniones.**
-
-## Ejecución del 8 de octubre de 2026 (Node 22.22.0, Chromium de Playwright 1.63)
-
-| Comando | Resultado real |
+| Comando / comprobación | Resultado |
 |---|---|
-| `npm run validate` | `{"valid":true,"professionals":0,"sites":18,"ratings":0,"publishedAt":"2026-10-07"}` |
-| `npm run build` | Compilación correcta (`✓ built`) |
-| `npm test` | 44 pruebas, 44 aprobadas, 0 fallidas |
-| `npm run test:e2e` | 15 aprobadas (incluye axe a 360, 768 y 1280 px, catálogo FICTICIO con valoraciones, mapa de profesionales y aviso de respaldo con `index.html` sin compilar) |
-| `SCRAPE_LIMIT_LISTINGS=1 npm run scrape:ratings` | Doctoralia y Top Doctors `skipped` con motivo `terms_review_required`, 0 consultas, catálogo sin cambios |
+| npm ci | Correcto en la primera entrega; se reutilizaron esas dependencias, con el mismo package-lock.json, en la revisión actual. Node 24.19.0. |
+| npm run build | Correcto, incluido build:snapshot; se recompiló también con tsc y Vite tras los ajustes finales. |
+| npm test | **112 pruebas pasadas**, cero fallos. Incluye el importador como proceso real, aceptación y reversión. |
+| npm run validate | Catálogo unido y 11.472 fichas válidas; manifiesto, referencias y hashes completos. Snapshot 6da8bd5c553727eb27f0ed04. |
+| npm run test:e2e | **14 pruebas pasadas**, cero fallos, cero omitidas, cero inestables. Chromium 153.0.8010.0. |
+| Axe / diseño | Cero infracciones en los escenarios probados a 360, 768 y 1280 px. Inspección de capturas de escritorio y móvil. |
+| Mapa | Interacción con marcador y geolocalización denegada probadas; solicitudes reales de teselas bloqueadas. |
+| audit:data / enrich:plan --dry-run | Repetidos sobre la base actual; 51.248 tareas de vacíos. Selección de 20: 14 verificaciones y 6 refrescos. enrich:run --dry-run se comprobó en la primera entrega. |
+| verify:export / verify:prune --dry-run | Ejecutados; cero decisiones reales aceptadas/exportables en esta entrega. |
+| score:report --dry-run | Ejecutado con profesión/especialidad y sensibilidad de pesos y m; no hay grupo comparable real sin títulos contrastados. |
+| npm run benchmark | Ejecutado con 5.000, 20.000 y 50.000 profesionales sintéticos aislados. |
+| git diff --check | Correcto. |
+| Publicación interrumpida | Prueba conserva el manifiesto anterior; ausencia de ficha y alteración de bytes se rechazan. |
 
-No verificado: el extractor contra las páginas reales (el entorno de mantenimiento no tiene acceso de red a esas plataformas y la revisión de términos está pendiente) ni el sitio desplegado en Pages.
+La descarga habitual de Chromium falló en este entorno. Se utilizó un binario temporal de Chromium para ejecutar las pruebas reales; no se añadió al repositorio ni al sitio. En la revisión actual se reconstruyó ese binario desde su archivo comprimido tras detectar una copia truncada. La primera ejecución de pruebas de código se inició antes de terminar la compilación y falló por ausencia de dist/index.html; se repitió tras compilar. La tabla registra las ejecuciones completas finales: 112 pruebas de código y 14 de navegador, sin omisiones ni fallos.
 
-## Ejecución del 12 de octubre de 2026: recorrido completo de Doctoralia (Node 22.22.0, Chromium de Playwright)
+## Compatibilidad con la copia del usuario
 
-| Comando | Resultado real |
-|---|---|
-| `npm run build` | Compilación correcta (`✓ built`) |
-| `npm test` | 59 pruebas, 59 aprobadas, 0 fallidas. Incluye el lector completo de perfiles, el recorrido con sitemaps, prioridades, reanudación, 403, 429, presupuesto de tiempo, exclusiones y una prueba de rendimiento con 40.000 profesionales |
-| `npm run validate` | Catálogo válido. Índice de Doctoralia vacío y válido (0 filas, 0 fichas) hasta la primera ejecución real |
-| `npm run test:e2e` | 16 aprobadas. La nueva prueba recorre tarjetas, atención online y la ficha completa con axe a 1280 y 360 px, sin imágenes de terceros ni nombres de pacientes |
-| Lector contra páginas reales | En un navegador, sobre 11 perfiles reales de Doctoralia (un cardiólogo y diez psicólogos de Providencia): nombre, título, especialidades, consultas, previsiones, pagos, teléfonos, precios, opiniones con respuesta y preguntas se leyeron sin errores (unos 23 ms por perfil). Las direcciones del tipo «Sesión Online» se reconocieron como atención online |
+El error adjunto identifica perfiles modificados por las actualizaciones automáticas 3775534 y 8cfbdec. Se verificó la coincidencia exacta del hash indicado para adriana-medina-canas.json. La implementación se trasladó a 8cfbdec sin reemplazar su índice ni su estado de rastreo. Ambos archivos se compararon byte a byte con la base actual.
 
-Rendimiento medido con 45.000 profesionales sintéticos: leer y validar el índice 0,6 s, convertirlo al catálogo 0,3 s, ordenar por opiniones 0,2 s, primera búsqueda escrita 0,2 s y las siguientes menos de 0,05 s.
+Se compararon las 11.472 fichas con sus originales en Git: se conservaron todos los campos salvo reviews, qna.items y rating.tags. Se sanearon 10.395 archivos; no se eliminaron perfiles de la base actual. El parche declara su base exacta y se verifica mediante git am en una copia limpia y comparación del árbol completo.
 
-No verificado: el recorrido completo contra Doctoralia real (este entorno no resuelve el dominio, la ejecución de prueba terminó con `network_error` sin escribir datos) ni el comportamiento de Doctoralia frente a los servidores de GitHub Actions. Tampoco el sitio desplegado en Pages.
+## Datos antes y después
 
-## Primera ejecución real en GitHub Actions (12 de octubre de 2026)
+| Métrica del catálogo efectivo | Base | Entrega |
+|---|---:|---:|
+| Profesionales | 11.472 | 11.472 |
+| Sedes (incluye 18 centros OSM) | 5.146 | 5.146 |
+| Agregados de opiniones | 10.332 | 10.332 |
+| Fichas completas | 11.472 | 11.472 |
+| Perfiles con formación declarada | 4.533 | 4.533 |
+| Perfiles con experiencia declarada | 3.388 | 3.388 |
+| Perfiles con enlaces de certificados declarados | 918 | 918 |
+| Títulos oficialmente contrastados en producción | 0 | 0 |
+| Identidades oficialmente conciliadas en producción | 0 | 0 |
+| Fichas públicas con narrativas/respuestas de opiniones | 10.332 | 0 |
+| Fichas públicas con preguntas/respuestas de pacientes | 2.448 | 0 |
 
-El recorrido funcionó durante las 5 horas previstas: 7.190 consultas, 7.184 perfiles leídos sin errores de lectura, 2.678 profesionales de la RM y 2.361 con opiniones. Doctoralia no bloqueó a los servidores de GitHub. La validación final falló con «Sede posiblemente duplicada» (7 casos): el mismo centro, calle y coordenadas declarados en comunas distintas generaban dos sedes. Como la validación protege el guardado, esos datos no se publicaron.
+La tabla compara la base actual del 17-10-2026 con esta entrega. Los perfiles adicionales proceden de los commits automáticos ya existentes; no se ejecutó un nuevo rastreo de Doctoralia ni se atribuyeron verificaciones ficticias a personas reales. Los 11.453 pendientes de especialidad reflejan existencia de especialidades anunciadas, no una acusación sobre los profesionales. Hay 5.379 perfiles sin servicios normalizados. Las tarifas y convenios para combinaciones inequívocas de prestación/sede/modalidad siguen pendientes en los 11.472 perfiles; los precios globales no se presentan como solución a ese vacío.
 
-Corrección: las sedes repetidas se unen en una sola (al escribir el índice y al cargarlo en el sitio), una ruta del sitemap que redirige a otro perfil ya no puede desordenar fichas, un posible RUT en un enlace se borra sin detener la ejecución y, si la validación vuelve a fallar, el workflow guarda los datos como artefacto «datos-sin-validar» durante 7 días. Pruebas: 63 de unidad e integración y 16 de navegador, todas aprobadas.
+## Rendimiento medido
+
+Tiempos en milisegundos. Fixtures sintéticos con antecedentes mínimos, sin APIs ni pacientes; no representan todos los tamaños posibles de currículo y ofertas. Las mediciones Node proceden de la primera entrega y no se repitieron en esta adaptación de datos. Las mediciones Chromium se repitieron el 17-10-2026.
+
+| Registros | Búsqueda Node | Evaluación Node | Render de 12 tarjetas SSR |
+|---:|---:|---:|---:|
+| 5.000 | 23 | 152 | 6 |
+| 20.000 | 76 | 602 | 1 |
+| 50.000 | 156 | 1440 | 1 |
+
+SSR no equivale a render de navegador. La evaluación a 50.000 superó un segundo, por lo que se activa un worker desde 10.000. La preparación de tarjetas por grupo se cambió a búsquedas mediante Map para evitar un recorrido cuadrático.
+
+| Registros | Carga + evaluación + render en Chromium | Filtro + evaluación + render | Tarjetas visibles |
+|---:|---:|---:|---:|
+| 5.000 | 1064 | 157 | 12 |
+| 20.000 | 5120 | 957 | 12 |
+| 50.000 | 11369 | 2353 | 12 |
+
+El catálogo real de 11.472 cargó y abrió detalle en alrededor de 8,5 segundos dentro de su prueba local completa. El índice v2 ocupa 52.084.976 bytes (49,67 MiB) en disco; su coste en redes lentas sigue siendo una limitación. La internación conserva evidencia sin repetir todos sus objetos. Estos resultados no prometen tiempos de red móvil ni capacidad ilimitada.
+
+## Recorrido de aceptación
+
+La prueba CLI escribe un lote privado ficticio, lo importa, acepta con prueba estructurada y revierte conservando historial. La prueba de navegador usa los mismos módulos para importar/revisar evidencia, resolver identidad, crear una proyección coherente con hash y mostrar el título y su explicación. Las pruebas de snapshot comprueban su publicación local y la preservación de la versión anterior ante fallo. No se llamó a RNPI con claves de ejemplo ni se hicieron solicitudes a instituciones.
+
+El proceso real de un responsable se documenta en docs/VERIFICACION.md: plantilla, lote, revisión, exportación de decisiones, build:snapshot y vista de la ficha. La alternativa asistida es operativa; la autenticidad de un documento debe revisarla una persona en el mecanismo oficial disponible.
+
+## Límites comprobados
+
+- RNPI remoto: bloqueado por acceso; contrato, validación y proyección probados con fixtures. No es una integración comprobada en vivo.
+- Instituciones/universidades: importación y validación asistidas, sin API universal ni permisos supuestos.
+- No se ejecutó el rastreador contra Doctoralia en esta entrega; se transformó el corpus que ya estaba en el repositorio.
+- Informes antiguos versionados no se tratan como prueba del estado actual de red.
+- La regulación se revisó documentalmente; la tabla de prórrogas requiere mantenimiento y no reemplaza evidencia oficial vigente.
+- La retención se distingue de la validez profesional. Las decisiones revisadas incluyen un límite de publicación por evidencia; retirarla no acusa ejercicio ilegal.
+- La entrega conserva la arquitectura y las licencias por fuente. No afirma cumplimiento legal integral.

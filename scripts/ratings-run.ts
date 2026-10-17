@@ -16,6 +16,7 @@ import * as topdoctors from './adapters/topdoctors';
 import {mergeSource, type SourceEntry} from './ratings-merge';
 import {atomicPublish} from './publish';
 import {assertPublishable, assertIndexPublishable} from './publication-policy';
+import {sourcePolicy} from './sources/registry';
 import {runDoctoralia, type CrawlReport, type DoctoraliaConfig} from './doctoralia-crawl';
 
 export const USER_AGENT = 'SaludCercaSantiago/1.0 (+https://github.com/SVN11X/sanalupa; agregados de valoraciones; una consulta cada 2,5 s)';
@@ -87,7 +88,7 @@ export function sourceEntry(cfg: SourceConfig, reviewedAt: string): SourceEntry 
   return {
     id: cfg.id, name: cfg.name, owner: cfg.owner, url: cfg.baseUrl + '/', policyUrl: cfg.policyUrl, status: 'enabled',
     license: `Términos de uso de ${cfg.name} (no es una licencia abierta)`,
-    mayPublish: true, mayRetain: true, mayDerive: true, reviewedAt,
+    mayPublish: sourcePolicy(cfg.id).permissions.profile, mayRetain: sourcePolicy(cfg.id).permissions.retain, mayDerive: sourcePolicy(cfg.id).permissions.deriveAggregate, reviewedAt,
     attribution: `Promedios y cantidades de opiniones tomados de ${cfg.name}`,
     notes: cfg.publishNotes,
   };
@@ -99,7 +100,7 @@ export async function runSource(cfg: SourceConfig, adapter: Adapter, deps: Deps,
   const report: SourceReport = {source: cfg.id, status: 'failed', reason: null, requests: 0, listings: 0, profilesFound: 0, profilesFetched: 0, robotsBlocked: 0, unparsed: 0, withRatings: 0, professionals: 0, ratings: 0, samples: []};
   const items: ProfileItem[] = [];
   const samples: string[] = [];
-  if (!cfg.termsReviewedAt || opts.now.getTime() - Date.parse(cfg.termsReviewedAt) > 365 * 86400000) {
+  if (!sourcePolicy(cfg.id).permissions.profile || !cfg.termsReviewedAt || opts.now.getTime() - Date.parse(cfg.termsReviewedAt) > 365 * 86400000) {
     report.status = 'skipped'; report.reason = 'terms_review_required';
     return {report, items, samples};
   }
@@ -153,7 +154,7 @@ export async function runSource(cfg: SourceConfig, adapter: Adapter, deps: Deps,
         try { html = await get(url); }
         catch (e) { if (e instanceof ProviderError && /^http_4\d\d$/.test(e.reason)) { report.unparsed++; continue; } throw e; }
         report.profilesFetched++;
-        if (samples.length < 3) samples.push(html);
+        if (samples.length < 3) samples.push(JSON.stringify({reason:"profile_schema_changed",source:cfg.id}));
         const item = adapter.parseProfile(html, url, specs);
         if (!item || !item.consultations.length) { report.unparsed++; continue; }
         if (item.count !== null && item.count > 0) report.withRatings++;
@@ -213,7 +214,7 @@ export async function runRatings(opts: {configs: SourceConfig[]; catalogPath: st
       report.status = 'no_ratings';
       report.reason = report.profilesFetched ? 'no_ratings_parsed_structure_may_have_changed' : (report.reason ?? 'no_profiles_found');
       for (const [i, html] of samples.entries()) {
-        const file = `${cfg.id}-sample-${i + 1}.html`;
+        const file = `${cfg.id}-sample-${i + 1}.json`;
         await writeFile(join(opts.reportsDir, file), redactRut(html));
         report.samples.push(file);
       }

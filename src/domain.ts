@@ -1,4 +1,7 @@
+import {canonicalProfession} from './professions';
 import Fuse from 'fuse.js';
+import {buildReviewIndex,scoreReviews,DEFAULT_CONFIG} from './scoring';
+import {confirmedIdentity, officialIds, identityConflict, mergeProfessional} from './identity';
 import {normalize, ALL_COMMUNES,CORE_COMMUNES,distanceKm, type Point} from './geo';
 import type {Catalog,ProfessionalType,RatingType,SiteType} from './schema';
 import {DOCTORALIA_SPECIALTIES} from './specialties';
@@ -40,7 +43,7 @@ export function resultsFromCatalog(c:Catalog,mode:'professional'|'site',origin:P
  if(mode==='professional')out=groupProfessionals(c).map(group=>{
   // Una ficha por persona: si dos plataformas cumplen las reglas estrictas de identidad, se muestran juntas,
   // pero cada valoración conserva su fuente y su escala (nunca se promedian entre fuentes).
-  const p=group.length===1?group[0]:{...group[0],siteIds:[...new Set(group.flatMap(x=>x.siteIds))],profileLinks:group.flatMap(x=>x.profileLinks),specialties:[...new Map(group.flatMap(x=>x.specialties).map(s=>[normalize(s.name),s])).values()]};
+  const p=group.length===1?group[0]:mergeProfessional(group);
   const ids=new Set(group.map(x=>x.id));
   const sites=p.siteIds.map(id=>siteById.get(id)).filter((s):s is SiteType=>!!s&&s.active);const ds=sites.map(s=>distanceKm(origin,s.location)).filter((d):d is number=>d!==null);
   return {id:p.id,memberIds:[...ids],entityType:'professional' as const,name:p.name.value,profession:p.profession.value,specialties:p.specialties.map(s=>s.name),sites,professional:p,distance:ds.length?Math.min(...ds):null,ratings:[...ids].flatMap(id=>ratingsBy.get('professional|'+id)??[])};
@@ -66,7 +69,7 @@ export function bayesianScore(r:RatingType,group:RatingType[],m=20,minCount=5):n
  const c=peers.weighted/peers.count;
  return r.totalCount/(r.totalCount+m)*r.score+m/(r.totalCount+m)*c;
 }
-export type Filters={query:string;commune:string;specialty:string;profession:string;verified:boolean;favoritesOnly:boolean;expanded:boolean;sort:'name'|'distance'|'rating';ratingSource:string;minCount:number};
+export type Filters={query:string;commune:string;specialty:string;profession:string;verified:boolean;favoritesOnly:boolean;expanded:boolean;sort:'name'|'distance'|'rating'|'match';ratingSource:string;minCount:number;service?:string;modality?:string;population?:string;language?:string;accessibility?:string;budget?:string;agreement?:string;availableBy?:string;certifiedSpecialty?:boolean;siteId?:string};
 /** Fuente usada para ordenar si no se elige: la que tiene más valoraciones de profesionales con permiso de derivación. */
 export function defaultRatingSource(ratings:RatingType[]):string{const n=new Map<string,number>();for(const r of ratings)if(r.entityType==='professional'&&r.mayDerive)n.set(r.sourceId,(n.get(r.sourceId)??0)+1);return [...n.entries()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))[0]?.[0]??'';}
 const fuseCache=new WeakMap<Result[],Fuse<Result>>();
@@ -74,7 +77,7 @@ const hayCache=new WeakMap<Result[],Map<Result,string>>();
 const collator=new Intl.Collator('es');
 export function searchResults(rows:Result[],f:Filters,favorites:string[],ratings:RatingType[]){
  const p=parseQuery(f.query);const commune=f.commune||p.commune,specialty=f.specialty||p.specialty;
- let results=rows.filter(r=>(f.expanded||r.sites.some(s=>s.commune&&CORE_COMMUNES.some(c=>c===s.commune?.value))||!r.sites.length||r.sites.some(s=>!s.commune))&&(!commune||r.sites.some(s=>s.commune?.value===commune))&&(!specialty||r.specialties.some(s=>normalize(s)===normalize(specialty)))&&(!f.profession||r.profession===f.profession)&&(!f.verified||r.professional?.credentials.status==='verified')&&(!f.favoritesOnly||favorites.includes(r.id)));
+ let results=rows.filter(r=>(f.expanded||r.sites.some(s=>s.commune&&CORE_COMMUNES.some(c=>c===s.commune?.value))||!r.sites.length||r.sites.some(s=>!s.commune))&&(!commune||r.sites.some(s=>s.commune?.value===commune))&&(!specialty||r.specialties.some(s=>normalize(s)===normalize(specialty)))&&(!f.profession||canonicalProfession(r.profession??'')===canonicalProfession(f.profession))&&(!f.verified||r.professional?.credentials.status==='verified')&&(!f.service||r.professional?.dossier?.services.some(s=>normalize(s.value??'')===normalize(f.service!)))&&(!f.modality||(f.modality==='online'?r.professional?.online===true:r.sites.length>0))&&(!f.favoritesOnly||favorites.includes(r.id)));
  if(p.text){
   // Camino rápido: si todas las palabras aparecen tal cual (sin tildes ni mayúsculas) en el nombre, profesión,
   // especialidades o sedes, basta con eso. Si no hay coincidencias exactas, se usa la búsqueda tolerante a errores.
@@ -89,47 +92,33 @@ export function searchResults(rows:Result[],f:Filters,favorites:string[],ratings
   const allowed=new Set(results);results=fuse.search(p.text).map(x=>x.item).filter(x=>allowed.has(x));
  }}
  const source=f.ratingSource||defaultRatingSource(ratings);
- const cache=new Map<string,number|null>();
- const own=(r:Result)=>r.ratings.find(x=>x.sourceId===source);
- const score=(r:Result)=>{if(!cache.has(r.id)){const v=own(r);cache.set(r.id,v?bayesianScore(v,ratings,20,f.minCount):null);}return cache.get(r.id)!;};
- return results.sort((a,b)=>{if(f.sort==='distance'){const d=(a.distance??Infinity)-(b.distance??Infinity);if(d&&!Number.isNaN(d))return d;}if(f.sort==='rating'){const d=(score(b)??-Infinity)-(score(a)??-Infinity);if(d&&!Number.isNaN(d))return d;const n=(own(b)?.totalCount??-1)-(own(a)?.totalCount??-1);if(n)return n;}return collator.compare(a.name,b.name);});
+ const cohort=specialty||f.profession;
+ const reviewIndex=f.sort==='rating'&&cohort?buildReviewIndex(rows.flatMap(r=>r.professional?[r.professional]:[]),ratings):null;
+ const reviewDate=ratings.reduce((latest,r)=>r.extractedAt>latest?r.extractedAt:latest,'1970-01-01').slice(0,10);
+ const scoreCache=new Map<string,number|null>();
+ const score=(r:Result)=>{if(!scoreCache.has(r.id)){const asOf=reviewDate;scoreCache.set(r.id,reviewIndex&&cohort?scoreReviews(r.id,source,cohort,reviewIndex,asOf,{...DEFAULT_CONFIG,minReviews:f.minCount}).value:null);}return scoreCache.get(r.id)!;};
+ return results.sort((a,b)=>{if(f.sort==='distance'){const d=(a.distance??Infinity)-(b.distance??Infinity);if(d&&!Number.isNaN(d))return d;}if(f.sort==='rating'){const d=(score(b)??-Infinity)-(score(a)??-Infinity);if(d&&!Number.isNaN(d))return d;}return collator.compare(a.name,b.name);});
 }
 /** Nombre de persona normalizado, sin títulos. */
 export const personKey=(name:string)=>normalize(name.replace(/^\s*(dr|dra|doctor|doctora)\.?\s+/i,''));
 /** Calle + número normalizados, para comparar direcciones de consulta. */
 export function streetNumberKey(address:string|null|undefined):string|null{if(!address)return null;const n=normalize(address).replace(/\b(avenida|av|calle|pasaje|psje)\b/g,' ').replace(/\s+/g,' ').trim();const m=n.match(/^(.*?\D)\s*(\d+)\b/);return m?m[1].trim()+' '+m[2]:null;}
-/**
- * ¿Son la misma persona? Solo se unen fichas si:
- * a) ambas tienen el mismo número de registro oficial (RNPI) con evidencia oficial, o
- * b) coinciden el nombre completo con ambos apellidos (3 palabras o más), la profesión, al menos una especialidad
- *    y al menos una dirección de consulta (calle y número).
- * Nunca se unen solo por nombre: los homónimos quedan como fichas separadas.
- */
-export function sameIdentity(a:ProfessionalType,b:ProfessionalType,sites:SiteType[]=[]):boolean{
- if(a.credentials.registryNumber&&b.credentials.registryNumber){
-  const official=a.credentials.evidence?.statement==='official'&&b.credentials.evidence?.statement==='official';
-  return official&&a.credentials.registryNumber===b.credentials.registryNumber&&personKey(a.name.value)===personKey(b.name.value);
- }
- const na=personKey(a.name.value),nb=personKey(b.name.value);
- if(na!==nb||na.split(' ').length<3)return false;
- if(normalize(a.profession.value)!==normalize(b.profession.value))return false;
- const sa=new Set(a.specialties.map(s=>normalize(s.name)));if(!b.specialties.some(s=>sa.has(normalize(s.name))))return false;
- const addr=(p:ProfessionalType)=>new Set(sites.filter(s=>p.siteIds.includes(s.id)).map(s=>{const k=streetNumberKey(s.address?.value);return k&&s.commune?k+'|'+normalize(s.commune.value):null;}).filter((x):x is string=>!!x));
- const aa=addr(a);return [...addr(b)].some(k=>aa.has(k));
-}
+/** Unión oficial por autoridad/registro e identidad compatible. Nombre y sede generan revisión. */
+export function sameIdentity(a:ProfessionalType,b:ProfessionalType,_sites:SiteType[]=[]):boolean{return confirmedIdentity(a,b);}
 
-const sourceOf=(id:string)=>id.split(':')[0];
-/** Agrupa profesionales de plataformas distintas que cumplen sameIdentity. Los demás quedan como fichas separadas. */
+/** Uniones fuertes, estables, reversibles al reconstruir desde las fichas originales. */
 export function groupProfessionals(c:Catalog):ProfessionalType[][]{
- const active=c.professionals.filter(p=>p.active);
- const parent=new Map(active.map(p=>[p.id,p.id]));
- const find=(id:string):string=>{let r=id;while(parent.get(r)!==r)r=parent.get(r)!;return r;};
+ const active=c.professionals.filter(p=>p.active).sort((a,b)=>a.id.localeCompare(b.id));
+ const groups=new Map(active.map(p=>[p.id,[p]]));
+ const owner=new Map(active.map(p=>[p.id,p.id]));
  const buckets=new Map<string,ProfessionalType[]>();
- for(const p of active){const k=personKey(p.name.value);buckets.set(k,[...(buckets.get(k)??[]),p]);}
- for(const list of buckets.values())for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
-  const a=list[i],b=list[j];if(sourceOf(a.id)===sourceOf(b.id))continue;
-  if(sameIdentity(a,b,c.sites)){const ra=find(a.id),rb=find(b.id);if(ra!==rb)parent.set(rb,ra);}
+ for(const p of active)for(const [authority,ns] of officialIds(p))for(const n of ns){const k=authority+'|'+n;const b=buckets.get(k)??[];b.push(p);buckets.set(k,b);}
+ for(const [,list] of [...buckets].sort(([a],[b])=>a.localeCompare(b)))for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+  const a=list[i],b=list[j],ra=owner.get(a.id)!,rb=owner.get(b.id)!;if(ra===rb||!sameIdentity(a,b))continue;
+  const combined=[...groups.get(ra)!,...groups.get(rb)!];if(identityConflict(combined))continue;
+  const kept=ra<rb?ra:rb;groups.delete(ra);groups.delete(rb);groups.set(kept,combined);for(const p of combined)owner.set(p.id,kept);
  }
- const groups=new Map<string,ProfessionalType[]>();for(const p of active){const r=find(p.id);groups.set(r,[...(groups.get(r)??[]),p]);}
- return [...groups.values()];
+ return [...groups.values()].map(g=>g.sort((a,b)=>a.id.localeCompare(b.id))).sort((a,b)=>a[0].id.localeCompare(b[0].id));
 }
+/** Nombre/profesión/dirección solo descubren candidatos para revisión. */
+export function identityCandidates(c:Catalog){const buckets=new Map<string,ProfessionalType[]>();for(const p of c.professionals){const key=personKey(p.name.value);const group=buckets.get(key)??[];group.push(p);buckets.set(key,group);}return [...buckets.values()].filter(g=>g.length>1).map(g=>({ids:g.map(p=>p.id).sort(),reason:'Nombre coincidente; requiere evidencia de identidad',conflict:identityConflict(g)}));}
