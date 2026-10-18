@@ -43,7 +43,12 @@ console.log(JSON.stringify({
   doctoralia: {rows: ix.professionals.length, profiles: files.length, orphanProfiles: orphans.length, generatedAt: ix.generatedAt},
 }));
 
-let snapshotVersion:string|null=null;
-try{const manifest=SnapshotManifest.parse(JSON.parse(await readFile('public/data/manifest.json','utf8')));await validateSnapshot(manifest,'public');snapshotVersion=manifest.snapshotVersion;}
+let snapshotVersion:string|null=null,manifestText:string|undefined;
+try{manifestText=await readFile('public/data/manifest.json','utf8');}
 catch(e){if((e as NodeJS.ErrnoException).code!=='ENOENT')throw e;}
+if(manifestText!==undefined){
+ const manifest=SnapshotManifest.parse(JSON.parse(manifestText));
+ await validateSnapshot(manifest,'public');snapshotVersion=manifest.snapshotVersion;
+}
+if(process.argv.includes('--require-snapshot')&&snapshotVersion===null)throw Error('snapshot_v2_required: ejecuta npm run build:snapshot antes de compilar o publicar');
 console.log(JSON.stringify({snapshotValid:snapshotVersion!==null,snapshotVersion,note:snapshotVersion?'Índice y todas las fichas tienen hash, identidad y versión coherentes.':'Transición v1: ejecuta npm run build:snapshot para generar v2.'}));

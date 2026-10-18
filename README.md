@@ -16,7 +16,7 @@ npm test
 npm run dev
 ~~~
 
-La compilación genera primero un snapshot v2: índice de hechos normalizados, fichas saneadas, hashes y manifiesto. La lectura v1 sigue disponible durante la transición si no existe manifiesto. Un manifiesto v2 inválido produce un error visible; no se mezclan sus archivos con los de v1.
+La compilación genera primero un snapshot v2: índice de hechos normalizados, fichas saneadas, hashes y manifiesto. Exige validar ese snapshot antes de compilar; también puede comprobarse con npm run validate -- --require-snapshot. La lectura v1 sigue disponible durante la transición si no existe manifiesto. Un manifiesto v2 inválido produce un error visible; no se mezclan sus archivos con los de v1. [docs/WINDOWS.md](docs/WINDOWS.md) documenta la corrección de rutas y los comandos para una instalación v2 ya existente.
 
 Para servir la compilación: npm run preview -- --host 127.0.0.1. Abrir index.html mediante file:// no permite cargar módulos y JSON.
 

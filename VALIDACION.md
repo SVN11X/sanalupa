@@ -1,5 +1,11 @@
 # Validación de la entrega v2
 
+## Corrección posterior de comandos en Windows
+
+La salida del usuario confirmó que Git y el árbol de la entrega se recuperaron correctamente en la copia local (commit 2b1bee3). También mostró un fallo que la compilación anterior no detectaba: build:snapshot terminaba sin generar el manifiesto v2 en Windows. Se corrigieron la detección del archivo principal y la comprobación de rutas privadas, y se añadió la exigencia de un snapshot válido al prebuild.
+
+Las pruebas adicionales cubren rutas Windows, UNC, caracteres codificados y el generador como proceso real en una carpeta con espacios y caracteres especiales. La validación estricta rechaza un manifiesto ausente y también rechaza archivos ausentes dentro de un snapshot existente. Compilación y validación estricta correctas sobre 11.472 perfiles, snapshot e79583bebd48b54df49f2c30; **118 pruebas de código pasadas**, cero fallos u omisiones. El nuevo workflow Windows queda pendiente de ejecución por el responsable. Los resultados de la corrección se recogen en el informe adjunto; las tablas siguientes conservan las comprobaciones de la entrega anterior.
+
 Revisión iniciada el 15-10-2026 (Chile); entrega adaptada el 17-10-2026. Última ejecución de navegador: 2026-10-17T23:14:17.493Z UTC (20:14 en Chile). Base actual: 8cfbdecda2fe5656fea3dbf25a7627703b74b5e7. Rama de trabajo local: mejora/verificacion-actualizada. No se hizo push ni despliegue.
 
 ## Comprobaciones ejecutadas

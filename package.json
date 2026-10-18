@@ -17,7 +17,7 @@
     "report": "node --import tsx scripts/report.ts",
     "package": "node scripts/package.mjs",
     "scrape:ratings": "node --import tsx scripts/ratings-run.ts",
-    "prebuild": "npm run build:snapshot",
+    "prebuild": "npm run build:snapshot && npm run validate -- --require-snapshot",
     "audit:data": "node --import tsx scripts/assessment-report.ts",
     "enrich:plan": "node --import tsx scripts/enrichment/cli.ts",
     "enrich:run": "node --import tsx scripts/enrichment/cli.ts --run",

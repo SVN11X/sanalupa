@@ -2,6 +2,8 @@
 
 Base actualizada: **8cfbdecda2fe5656fea3dbf25a7627703b74b5e7**, del 17-10-2026. Se conservaron React, TypeScript, Vite, rutas hash, ejecución local y GitHub Pages. La entrega no se publicó ni se subió al remoto.
 
+Corrección posterior para Windows: el ZIP actual incluye la ejecución correcta de comandos y la exigencia de un snapshot v2 antes de compilar. Para una instalación v2 ya aplicada, usar exclusivamente el parche incremental sanalupa-windows-fix.patch, documentado en [docs/WINDOWS.md](docs/WINDOWS.md). Su base es el árbol ea4b7240046706aee4b75bae1a57815ad0cd86fc, equivalente entre el commit local 9f4db84 y el commit 2b1bee3 informado por el usuario.
+
 ## Corrección de la aplicación del parche
 
 El primer parche partía de d7db44a, del 15-10-2026. Después se incorporaron dos commits automáticos de datos: 3775534 y 8cfbdec. El hash 9c1c70d6bcee7043fee941dfc879dbbdb0fd26cb de adriana-medina-canas.json en el error adjunto coincide exactamente con la base actual. Los errores de «does not match the current contents» corresponden a esos cambios de datos.
