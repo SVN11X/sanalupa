@@ -5,8 +5,9 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {spawnSync} from 'node:child_process';
 import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
 import {batch,proof} from './fixtures/assessment';
-const loader=createRequire(import.meta.url).resolve('tsx');
+const loader=pathToFileURL(createRequire(import.meta.url).resolve('tsx')).href;
 const script=resolve('scripts/import-verification.ts');
 test('real importer CLI stages, accepts and reverses using its private JSON journal',async()=>{
  const dir=await mkdtemp(join(tmpdir(),'sanalupa-cli-'));try{
