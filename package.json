@@ -16,7 +16,21 @@
     "update:data": "node --import tsx scripts/update.ts",
     "report": "node --import tsx scripts/report.ts",
     "package": "node scripts/package.mjs",
-    "scrape:ratings": "node --import tsx scripts/ratings-run.ts"
+    "scrape:ratings": "node --import tsx scripts/ratings-run.ts",
+    "prebuild": "npm run build:snapshot && npm run validate -- --require-snapshot",
+    "audit:data": "node --import tsx scripts/assessment-report.ts",
+    "enrich:plan": "node --import tsx scripts/enrichment/cli.ts",
+    "enrich:run": "node --import tsx scripts/enrichment/cli.ts --run",
+    "verify:import": "node --import tsx scripts/import-verification.ts",
+    "verify:review": "node --import tsx scripts/import-verification.ts",
+    "score:report": "node --import tsx scripts/assessment-report.ts --score",
+    "build:snapshot": "node --import tsx scripts/build-public-snapshot.ts",
+    "rnpi:fetch": "node --import tsx scripts/rnpi-fetch.ts",
+    "sanitize:public": "node --import tsx scripts/sanitize-public-profiles.ts",
+    "verify:export": "node --import tsx scripts/export-verification.ts",
+    "verify:template": "node --import tsx scripts/verification-template.ts",
+    "benchmark": "node --import tsx scripts/benchmark.ts",
+    "verify:prune": "node --import tsx scripts/prune-verification.ts"
   },
   "dependencies": {
     "fuse.js": "7.5.0",

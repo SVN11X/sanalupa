@@ -1,35 +1,16 @@
-# Límites materiales de la entrega
+# Límites y pendientes concretos
 
-Fecha: 07-10-2026, actualizada el 12-10-2026 (recorrido completo de Doctoralia).
+1. Los 11.472 profesionales provienen de un directorio y permanecen con verificación oficial pendiente. Tener formación en 4.533 perfiles no equivale a acreditar títulos. El sistema nuevo no inventa verificaciones para mejorar sus métricas.
+2. No hay credenciales RNPI, acuerdo de acceso ni permiso general de republicación de esa API. El adaptador por registro está probado con respuestas simuladas. La vía asistida sí permite importar, revisar, resolver identidad, reconstruir y mostrar el antecedente.
+3. No existen conectores activos universales a universidades, Fonasa, Isapres o agendas. Sus datos requieren fuente y condiciones concretas. Un validador universitario se usa de forma asistida; no se afirma una integración automática que no existe.
+4. Los precios globales del directorio no precisan todas las combinaciones de prestación/sede/modalidad. Se muestran como declaraciones sin puntuar esas combinaciones; «desde» no es exacto ni un copago. Los convenios de cada consulta se pueden leer en su ficha original, sin atribuirlos automáticamente a cada prestación.
+5. Opiniones agregadas y redondeadas no permiten medir resultados clínicos, fraude, tendencias ni toda la población de reseñas. Se separan fuentes y muestras. No se republican narrativas, respuestas ni preguntas de pacientes.
+6. Cobertura nacional descubierta no equivale a perfiles publicados o verificados. En la base del 17-10-2026: 83.312 candidatos y 51.385 nuevos pendientes; el ámbito público operativo es RM/online según lo declarado. No se promete cubrir «todo internet».
+7. Las políticas de actualidad y los pesos son heurísticas. Una coincidencia declarada no equivale a especialidad certificada. Las reglas de prórroga requieren revisar publicaciones oficiales nuevas; ante duda, el estado queda pendiente.
+8. La bandeja de correcciones es local con exportación/importación. No hay receptor externo, correo, cuenta, reserva ni envío simulado.
+9. El índice v2 concentra evidencia para filtros y evaluación, sin descargar miles de fichas. Su volumen sigue siendo relevante en conexiones lentas; se registra el tamaño en la validación. Se interna evidencia repetida y el ranking pasa a un worker desde 10.000 profesionales. No se afirma soporte ilimitado.
+10. La publicación usa staging y manifiesto final con hashes. Una interrupción previa no sustituye la versión anterior. Una nueva compilación publica solo el snapshot vigente y conserva los orígenes saneados; debe revalidarse antes de incorporar cambios concurrentes del remoto.
+11. Retirar textos de la versión actual no elimina copias de versiones previas, historial Git o cachés de terceros. Los retiros deben contemplar las superficies que administre el responsable.
+12. MIT cubre el código; no concede derechos sobre directorios, fotografías, textos o datos personales. ODbL queda separada. La documentación no acredita cumplimiento legal integral ni sustituye revisar la finalidad y condiciones de cada fuente.
 
-| Aspecto | Implementado | Pendiente / límite |
-|---|---|---|
-| Catálogo real | 18 centros OSM con procedencia y licencia; 16 en Providencia, 1 en Santiago, 1 en Recoleta | Sin cobertura completa de las 37 comunas |
-| Profesionales individuales | Recorrido completo de Doctoralia en la RM, índice compacto, ficha completa por profesional, búsqueda, comparación y estados de credenciales | La primera vuelta toma cerca de dos semanas de ejecuciones diarias. Los datos son los que declara cada profesional en la plataforma: no hay verificación oficial de títulos. Quien atiende solo online no aparece en el filtro por comuna |
-| Valoraciones | Nota y cantidad por profesional, las 10 opiniones visibles con respuesta, estrellas por fuente, orden «Mejor valorados» con ajuste por volumen | Las opiniones anteriores a las 10 visibles no se leen (robots.txt prohíbe la ruta que las carga). El promedio de Doctoralia viene redondeado. Top Doctors sigue sin revisión de términos. Opinión Médica bloquea bots; Doctor-Reviews descartada |
-| Credenciales | Procedimiento manual, validación de evidencia y enlace RNPI | No se verificó ningún profesional; API oficial pendiente de solicitud y elegibilidad |
-| Contacto | Dos sitios web cotejados con fuentes institucionales indexadas | Carga HTTP directa no comprobada. Resto: vínculo a fuente original y directorios; sin agendas ni disponibilidad real |
-| Precio / convenios | Campos tipados y presentación CLP. La ficha de cada profesional muestra los precios y previsiones que declara en Doctoralia | Centros OSM sin precios. No hay filtro por precio ni por previsión. Los precios son los publicados por cada profesional y pueden cambiar |
-| Mapa | Leaflet lazy, agrupación de sedes compartidas, coordenadas aproximadas y atribución | Teselas reales y flujo visual no comprobados por falta de navegador operativo. Sin garantía del proveedor |
-| Geografía | Lista controlada 37 + 15 comunas; coordenadas en rango RM | Sin control punto-en-polígono de cada comuna; comuna tomada de fuente comunitaria |
-| Actualización | Importación local licenciada, publicación atómica, fallos y reporte; Overpass implementado apagado | Timeouts al consultar Overpass; robots/revisión operativa pendientes. API de edición OSM excluida del programador |
-| GitHub Pages / Actions | Compilación relativa, rutas hash y workflows incluidos | No se ejecutaron en una cuenta externa ni se publicó el sitio |
-| Pruebas | Pruebas Node de datos, lógica, lector de perfiles y recorrido (59). Playwright con axe a 360, 768 y 1280 px (16) | El recorrido contra Doctoralia real no se ejecutó desde el entorno de mantenimiento. Ver `VALIDACION.md` |
-| Reportes | Borrador descargable y enlace de corrección OSM | Sin recepción central ni correo configurado; no se envía nada automáticamente |
-| Privacidad | Sin pacientes/RUT, favoritos por ID, coordenadas temporales; aviso de proveedores | Revisión jurídica final a cargo del responsable antes de publicar datos personales |
-
-## Pasos que no requieren pagar
-
-Publicar el bundle en un repositorio público con GitHub Pages, consultar manualmente RNPI, utilizar búsqueda local/mapa/favoritos y mantener un extracto OSM licenciado. Ampliar sedes con extractos obtenidos conforme a políticas. Las cuotas de alojamiento/proveedores siguen existiendo; “$0 inicial” no significa capacidad ilimitada.
-
-## Dependencias de aprobación externa
-
-Acceso a API RNPI y permiso de uso/publicación aplicable. Revisión de términos de Top Doctors y autorización de instituciones para los datos que se quieran reutilizar. Suscribir una API o usar un scraper externo no resuelve esos permisos. Doctoralia quedó habilitada el 12-10-2026 tras la revisión humana de sus términos, que vence a los 365 días.
-
-## Revisión legal
-
-Se consultaron [Ley 19.628](https://www.bcn.cl/leychile/Navegar?dt=open&idLey=19628) y [Ley 21.719](https://www.bcn.cl/leychile/Navegar?idNorma=1209272). A la fecha de revisión, la primera rige y la segunda tiene vigencia diferida al 1 de diciembre de 2026. No se declara cumplimiento integral; publicar perfiles personales o recibir información añade obligaciones que deben revisarse. El proyecto no diagnostica ni ofrece atención de urgencia.
-
-Publicar perfiles con nombre, opiniones y precios de miles de profesionales es tratamiento de datos personales. Se excluyen los nombres de pacientes y los RUT, y existe una lista de exclusión para quien pida salir (`estado/doctoralia-excluidos.json`). Antes de difundir el sitio conviene una revisión legal breve. La Ley 21.719 tiene vigencia prevista el 1 de diciembre de 2026, y un proyecto ingresado al Senado en septiembre de 2026 propone postergarla un año.
-
-El lector de perfiles se probó contra 11 perfiles reales en un navegador. El recorrido completo no pudo ejecutarse desde el entorno de mantenimiento (sin acceso de red a Doctoralia), así que su primera ejecución real será en GitHub Actions. Si Doctoralia bloquea esos servidores, el informe lo dirá y se puede ejecutar desde un computador en Chile.
+No se han hecho push, despliegues ni comunicaciones a instituciones durante esta implementación.

@@ -1,12 +1,13 @@
 {
   "config": {
     "argv": [
-      "/opt/node22/bin/node",
-      "/home/claude/sanalupa/node_modules/.bin/playwright",
-      "test"
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+      "/workspace/scratch/0cbd89d0d02d/sanalupa-actualizado/node_modules/.bin/playwright",
+      "test",
+      "--max-failures=1"
     ],
-    "configFile": "/home/claude/sanalupa/playwright.config.ts",
-    "rootDir": "/home/claude/sanalupa/tests/e2e",
+    "configFile": "/workspace/scratch/0cbd89d0d02d/sanalupa-actualizado/playwright.config.ts",
+    "rootDir": "/workspace/scratch/0cbd89d0d02d/sanalupa-actualizado/tests/e2e",
     "failOnFlakyTests": false,
     "forbidOnly": false,
     "fullyParallel": false,
@@ -15,14 +16,14 @@
     "globalTimeout": 0,
     "grep": {},
     "grepInvert": null,
-    "maxFailures": 0,
+    "maxFailures": 1,
     "metadata": {
       "actualWorkers": 1
     },
     "preserveOutput": "always",
     "projects": [
       {
-        "outputDir": "/home/claude/sanalupa/test-results",
+        "outputDir": "/workspace/scratch/0cbd89d0d02d/sanalupa-actualizado/test-results",
         "repeatEach": 1,
         "retries": 0,
         "metadata": {
@@ -30,7 +31,7 @@
         },
         "id": "",
         "name": "",
-        "testDir": "/home/claude/sanalupa/tests/e2e",
+        "testDir": "/workspace/scratch/0cbd89d0d02d/sanalupa-actualizado/tests/e2e",
         "testIgnore": [],
         "testMatch": [
           "**/*.@(spec|test).?(c|m)[jt]s?(x)"
@@ -62,7 +63,7 @@
     "version": "1.63.0",
     "workers": 1,
     "webServer": {
-      "command": "npm run preview -- --port 4173",
+      "command": "npm run preview -- --port 4173 --host 127.0.0.1",
       "url": "http://127.0.0.1:4173",
       "reuseExistingServer": false,
       "timeout": 30000
@@ -76,7 +77,7 @@
       "line": 0,
       "specs": [
         {
-          "title": "real catalogue, responsive layout and accessible forms at 360",
+          "title": "contextual results, keyboard forms and accessibility at 360",
           "ok": true,
           "tags": [],
           "tests": [
@@ -91,12 +92,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2246,
+                  "duration": 1323,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-08T07:22:06.606Z",
+                  "startTime": "2026-10-17T23:14:18.410Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -104,13 +105,13 @@
               "status": "expected"
             }
           ],
-          "id": "5c02723ad68c2a0d50c5-178982ddf0db95d98ce2",
+          "id": "5c02723ad68c2a0d50c5-97a0b3af0cf6e72754fd",
           "file": "site.spec.ts",
-          "line": 5,
+          "line": 19,
           "column": 35
         },
         {
-          "title": "real catalogue, responsive layout and accessible forms at 768",
+          "title": "contextual results, keyboard forms and accessibility at 768",
           "ok": true,
           "tags": [],
           "tests": [
@@ -125,12 +126,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2033,
+                  "duration": 1186,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-08T07:22:09.084Z",
+                  "startTime": "2026-10-17T23:14:19.963Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -138,13 +139,13 @@
               "status": "expected"
             }
           ],
-          "id": "5c02723ad68c2a0d50c5-cd8225243fe10ed496ef",
+          "id": "5c02723ad68c2a0d50c5-aece18ececc5ec027442",
           "file": "site.spec.ts",
-          "line": 5,
+          "line": 19,
           "column": 35
         },
         {
-          "title": "real catalogue, responsive layout and accessible forms at 1280",
+          "title": "contextual results, keyboard forms and accessibility at 1280",
           "ok": true,
           "tags": [],
           "tests": [
@@ -159,12 +160,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 2312,
+                  "duration": 1305,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-08T07:22:11.139Z",
+                  "startTime": "2026-10-17T23:14:21.168Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -172,13 +173,13 @@
               "status": "expected"
             }
           ],
-          "id": "5c02723ad68c2a0d50c5-891eba4ef9ed72fffd83",
+          "id": "5c02723ad68c2a0d50c5-f0116abb4b30e2faeac0",
           "file": "site.spec.ts",
-          "line": 5,
+          "line": 19,
           "column": 35
         },
         {
-          "title": "search, detail and return preserve filters; favorites survive reload and can be deleted",
+          "title": "no clinical context means no universal score; missing cost stays visible",
           "ok": true,
           "tags": [],
           "tests": [
@@ -193,12 +194,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 1052,
+                  "duration": 363,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-08T07:22:13.478Z",
+                  "startTime": "2026-10-17T23:14:22.484Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -206,13 +207,13 @@
               "status": "expected"
             }
           ],
-          "id": "5c02723ad68c2a0d50c5-6fa64dc9b08e4fa59c1c",
+          "id": "5c02723ad68c2a0d50c5-20f6b8b7c1cf462e52f1",
           "file": "site.spec.ts",
-          "line": 9,
+          "line": 29,
           "column": 1
         },
         {
-          "title": "compare up to three centers and refuse fourth",
+          "title": "favorites, detail, evidence and hash navigation preserve filters",
           "ok": true,
           "tags": [],
           "tests": [
@@ -227,12 +228,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 924,
+                  "duration": 700,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-08T07:22:14.561Z",
+                  "startTime": "2026-10-17T23:14:22.857Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -240,13 +241,13 @@
               "status": "expected"
             }
           ],
-          "id": "5c02723ad68c2a0d50c5-6776fa40cfb17aa61888",
+          "id": "5c02723ad68c2a0d50c5-94140b5d17e1d3790277",
           "file": "site.spec.ts",
-          "line": 10,
+          "line": 36,
           "column": 1
         },
         {
-          "title": "professional catalogue empty state is honest and no rating order enabled",
+          "title": "comparison has equivalent units, per-item titles and unknown prices",
           "ok": true,
           "tags": [],
           "tests": [
@@ -261,12 +262,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 601,
+                  "duration": 513,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-08T07:22:15.517Z",
+                  "startTime": "2026-10-17T23:14:23.569Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -274,13 +275,13 @@
               "status": "expected"
             }
           ],
-          "id": "5c02723ad68c2a0d50c5-85f85536b2124bafc626",
+          "id": "5c02723ad68c2a0d50c5-b9fc76718208d7716d27",
           "file": "site.spec.ts",
-          "line": 11,
+          "line": 45,
           "column": 1
         },
         {
-          "title": "keyboard search and denied geolocation keep comuna usable",
+          "title": "true empty catalogue and failed professional source have different states",
           "ok": true,
           "tags": [],
           "tests": [
@@ -295,12 +296,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 769,
+                  "duration": 468,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-08T07:22:16.139Z",
+                  "startTime": "2026-10-17T23:14:24.093Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -308,251 +309,13 @@
               "status": "expected"
             }
           ],
-          "id": "5c02723ad68c2a0d50c5-e611e5f60a9c1fbb6680",
-          "file": "site.spec.ts",
-          "line": 12,
-          "column": 1
-        },
-        {
-          "title": "map markers match all filtered sites, activate same ficha without downloading real tiles",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1232,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-08T07:22:16.933Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5c02723ad68c2a0d50c5-a49170dc8a9d5e930725",
-          "file": "site.spec.ts",
-          "line": 13,
-          "column": 1
-        },
-        {
-          "title": "local synthetic professional fixture exercises verified credentials, comparison and authorized opinions",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 763,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-08T07:22:18.194Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5c02723ad68c2a0d50c5-39afcba3f1f78738b8ef",
-          "file": "site.spec.ts",
-          "line": 14,
-          "column": 1
-        },
-        {
-          "title": "catalogue loading failure has retry and no invented results",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 536,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-08T07:22:18.982Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5c02723ad68c2a0d50c5-48b9a5b9d8e9cef322fe",
-          "file": "site.spec.ts",
-          "line": 15,
-          "column": 1
-        },
-        {
-          "title": "catálogo FICTICIO con valoraciones: pestaña Profesionales por defecto, orden por volumen, estrellas, búsqueda en vivo y chips",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 2364,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-08T07:22:19.540Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5c02723ad68c2a0d50c5-dbabca7066cee8794ec5",
-          "file": "site.spec.ts",
-          "line": 17,
-          "column": 1
-        },
-        {
-          "title": "catálogo FICTICIO accesible y sin desplazamiento horizontal a 360",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1714,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-08T07:22:21.934Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5c02723ad68c2a0d50c5-c1e0b248ed6674446154",
+          "id": "5c02723ad68c2a0d50c5-c6bb2f4e03ea9233009c",
           "file": "site.spec.ts",
           "line": 49,
-          "column": 30
-        },
-        {
-          "title": "catálogo FICTICIO accesible y sin desplazamiento horizontal a 768",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 1790,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-08T07:22:23.672Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5c02723ad68c2a0d50c5-c1a416db0075669d2ee5",
-          "file": "site.spec.ts",
-          "line": 49,
-          "column": 30
-        },
-        {
-          "title": "mapa muestra a los profesionales en sus consultas",
-          "ok": true,
-          "tags": [],
-          "tests": [
-            {
-              "timeout": 30000,
-              "annotations": [],
-              "expectedStatus": "passed",
-              "projectId": "",
-              "projectName": "",
-              "results": [
-                {
-                  "workerIndex": 0,
-                  "parallelIndex": 0,
-                  "status": "passed",
-                  "duration": 877,
-                  "errors": [],
-                  "stdout": [],
-                  "stderr": [],
-                  "retry": 0,
-                  "startTime": "2026-10-08T07:22:25.477Z",
-                  "annotations": [],
-                  "attachments": []
-                }
-              ],
-              "status": "expected"
-            }
-          ],
-          "id": "5c02723ad68c2a0d50c5-84de0e5416e3a6bbb517",
-          "file": "site.spec.ts",
-          "line": 55,
           "column": 1
         },
         {
-          "title": "index.html sin compilar muestra el aviso de respaldo con instrucciones",
+          "title": "catalogue failure offers retry without invented results",
           "ok": true,
           "tags": [],
           "tests": [
@@ -567,12 +330,12 @@
                   "workerIndex": 0,
                   "parallelIndex": 0,
                   "status": "passed",
-                  "duration": 4595,
+                  "duration": 373,
                   "errors": [],
                   "stdout": [],
                   "stderr": [],
                   "retry": 0,
-                  "startTime": "2026-10-08T07:22:26.391Z",
+                  "startTime": "2026-10-17T23:14:24.571Z",
                   "annotations": [],
                   "attachments": []
                 }
@@ -580,9 +343,213 @@
               "status": "expected"
             }
           ],
-          "id": "5c02723ad68c2a0d50c5-e4e9a736f5b47cdd338c",
+          "id": "5c02723ad68c2a0d50c5-ababd898aa1a4f04bcdf",
           "file": "site.spec.ts",
-          "line": 61,
+          "line": 53,
+          "column": 1
+        },
+        {
+          "title": "denied geolocation and map interaction work without downloading tiles",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 1228,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T23:14:24.956Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-6c1fabdd32a4a75852bc",
+          "file": "site.spec.ts",
+          "line": 57,
+          "column": 1
+        },
+        {
+          "title": "local corrections support creation, status, export and import without sending",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 394,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T23:14:26.197Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-17b611f3c4c6eee64bcb",
+          "file": "site.spec.ts",
+          "line": 62,
+          "column": 1
+        },
+        {
+          "title": "assisted evidence import -> reviewed identity -> coherent snapshot -> academic explanation",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 947,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T23:14:26.604Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-d577dc4ce981f95444ed",
+          "file": "site.spec.ts",
+          "line": 67,
+          "column": 1
+        },
+        {
+          "title": "snapshot hash mismatch fails visibly without mixing in legacy entries",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 30000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 231,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T23:14:27.560Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-155e969d031684a664be",
+          "file": "site.spec.ts",
+          "line": 74,
+          "column": 1
+        },
+        {
+          "title": "production snapshot loads with lazy detail only on request",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 90000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 8521,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T23:14:27.800Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-c1f00e973dc500af010e",
+          "file": "site.spec.ts",
+          "line": 77,
+          "column": 1
+        },
+        {
+          "title": "search and ranking measured at 5000, 20000 and 50000 synthetic records",
+          "ok": true,
+          "tags": [],
+          "tests": [
+            {
+              "timeout": 180000,
+              "annotations": [],
+              "expectedStatus": "passed",
+              "projectId": "",
+              "projectName": "",
+              "results": [
+                {
+                  "workerIndex": 0,
+                  "parallelIndex": 0,
+                  "status": "passed",
+                  "duration": 26989,
+                  "errors": [],
+                  "stdout": [],
+                  "stderr": [],
+                  "retry": 0,
+                  "startTime": "2026-10-17T23:14:36.334Z",
+                  "annotations": [],
+                  "attachments": []
+                }
+              ],
+              "status": "expected"
+            }
+          ],
+          "id": "5c02723ad68c2a0d50c5-6fbec2bef69a4fbc8499",
+          "file": "site.spec.ts",
+          "line": 81,
           "column": 1
         }
       ]
@@ -590,9 +557,9 @@
   ],
   "errors": [],
   "stats": {
-    "startTime": "2026-10-08T07:22:04.419Z",
-    "duration": 26743.509,
-    "expected": 15,
+    "startTime": "2026-10-17T23:14:17.493Z",
+    "duration": 45959.261000000006,
+    "expected": 14,
     "skipped": 0,
     "unexpected": 0,
     "flaky": 0

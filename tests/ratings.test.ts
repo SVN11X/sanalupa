@@ -138,7 +138,7 @@ test('fusión: reemplaza lo renovado, retiene no visitados ≤45 días, descarta
   const ancient = toCatalogParts([item({slug: 'antigua-ficticia', url: 'https://www.doctoralia.cl/perfil/antigua-ficticia', name: 'Antigua FICTICIA', consultations: [{address: 'Calle Vieja 1', commune: 'Santiago', clinicName: null, lat: null, lon: null}]})], '2026-07-01T00:00:00.000Z', src);
   const before = toCatalogParts([item({score: 4.0})], '2026-09-01T00:00:00.000Z', src);
   const other = toCatalogParts([item({url: 'https://www.topdoctors.cl/doctor/ana-ficticia-uno/'})], '2026-06-01T00:00:00.000Z', {id: 'topdoctors', name: 'Top Doctors Chile'});
-  const old = CatalogSchema.parse({...baseCatalog(), sources: [entry, sourceEntry(cfgFor('topdoctors'), '2026-10-08')],
+  const old = CatalogSchema.parse({...baseCatalog(), sources: [entry, {...sourceEntry(cfgFor('topdoctors'), '2026-10-08'),mayPublish:true,mayRetain:true,mayDerive:true}],
     professionals: [...older.professionals, ...ancient.professionals, ...before.professionals, ...other.professionals],
     sites: [...older.sites, ...ancient.sites, ...other.sites], organizations: [...older.organizations, ...ancient.organizations, ...other.organizations],
     ratings: [...older.ratings, ...ancient.ratings, ...before.ratings, ...other.ratings]});
@@ -153,7 +153,7 @@ test('fusión: reemplaza lo renovado, retiene no visitados ≤45 días, descarta
 });
 
 // ---------- identidad entre plataformas ----------
-test('homónimos: mismo nombre no basta; se exige ambos apellidos, especialidad y dirección (o registro oficial)', () => {
+test('homónimos: nombre y dirección solo generan revisión; la unión exige registro oficial confirmado', () => {
   const a = toCatalogParts([item({name: 'Ana FICTICIA Uno'})], '2026-10-08', {id: 'doctoralia', name: 'D'});
   const sameAddr = toCatalogParts([item({name: 'Dra. Ana FICTICIA Uno', url: 'https://www.topdoctors.cl/doctor/ana-ficticia-uno/', consultations: [{address: 'Av. Ficticia 427, oficina 2', commune: 'Providencia', clinicName: null, lat: null, lon: null}]})], '2026-10-08', {id: 'topdoctors', name: 'T'});
   const otherAddr = toCatalogParts([item({url: 'https://www.topdoctors.cl/doctor/ana-ficticia-uno-2/', slug: 'ana-ficticia-uno-2', consultations: [{address: 'Calle Distinta 99', commune: 'Maipú', clinicName: null, lat: null, lon: null}]})], '2026-10-08', {id: 'topdoctors', name: 'T'});
@@ -161,24 +161,24 @@ test('homónimos: mismo nombre no basta; se exige ambos apellidos, especialidad 
   const shortName = toCatalogParts([item({name: 'Ana Uno'}), ], '2026-10-08', {id: 'topdoctors', name: 'T'});
   const shortA = toCatalogParts([item({name: 'Ana Uno'})], '2026-10-08', {id: 'doctoralia', name: 'D'});
   const sites = [...a.sites, ...sameAddr.sites, ...otherAddr.sites, ...otherSpec.sites, ...shortName.sites, ...shortA.sites];
-  assert.equal(sameIdentity(a.professionals[0], sameAddr.professionals[0], sites), true);
+  assert.equal(sameIdentity(a.professionals[0], sameAddr.professionals[0], sites), false);
   assert.equal(sameIdentity(a.professionals[0], otherAddr.professionals[0], sites), false, 'homónimo en otra dirección');
   assert.equal(sameIdentity(a.professionals[0], otherSpec.professionals[0], sites), false, 'otra especialidad');
   assert.equal(sameIdentity(shortA.professionals[0], shortName.professionals[0], sites), false, 'sin ambos apellidos');
   const reg = structuredClone(otherAddr.professionals[0]); const regA = structuredClone(a.professionals[0]);
   const official = {...regA.identityEvidence!, statement: 'official' as const};
-  regA.credentials = {...regA.credentials, registryNumber: 'REG-FICTICIO-1', evidence: official};
-  reg.credentials = {...reg.credentials, registryNumber: 'REG-FICTICIO-1', evidence: official};
+  regA.credentials = {...regA.credentials, status:'verified', registryNumber: 'REG-FICTICIO-1', evidence: official};
+  reg.credentials = {...reg.credentials, status:'verified', registryNumber: 'REG-FICTICIO-1', evidence: official};
   assert.equal(sameIdentity(regA, reg, sites), true, 'registro oficial compartido');
   reg.credentials.evidence = {...official, statement: 'declared'};
   assert.equal(sameIdentity(regA, reg, sites), false, 'registro sin evidencia oficial no basta');
   // En la interfaz, la fusión agrupa ambas fichas y conserva cada valoración con su fuente.
-  const c = CatalogSchema.parse({...baseCatalog(), sources: [sourceEntry(cfgFor('doctoralia'), '2026-10-08'), sourceEntry(cfgFor('topdoctors'), '2026-10-08')], professionals: [...a.professionals, ...sameAddr.professionals, ...otherAddr.professionals], sites: [...a.sites, ...sameAddr.sites, ...otherAddr.sites], organizations: [...a.organizations, ...sameAddr.organizations, ...otherAddr.organizations], ratings: [...a.ratings, ...sameAddr.ratings, ...otherAddr.ratings]});
+  const c = CatalogSchema.parse({...baseCatalog(), sources: [sourceEntry(cfgFor('doctoralia'), '2026-10-08'), {...sourceEntry(cfgFor('topdoctors'), '2026-10-08'),mayPublish:true,mayRetain:true,mayDerive:true}], professionals: [...a.professionals, ...sameAddr.professionals, ...otherAddr.professionals], sites: [...a.sites, ...sameAddr.sites, ...otherAddr.sites], organizations: [...a.organizations, ...sameAddr.organizations, ...otherAddr.organizations], ratings: [...a.ratings, ...sameAddr.ratings, ...otherAddr.ratings]});
   const groups = groupProfessionals(c);
-  assert.equal(groups.length, 2);
+  assert.equal(groups.length, 3);
   const rows = resultsFromCatalog(c, 'professional', null);
-  assert.equal(rows.length, 2);
-  assert.deepEqual(rows.find(r => r.id === 'doctoralia:ana-ficticia-uno')!.ratings.map(r => r.sourceId).sort(), ['doctoralia', 'topdoctors']);
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows.find(r => r.id === 'doctoralia:ana-ficticia-uno')!.ratings.map(r => r.sourceId).sort(), ['doctoralia']);
 });
 
 // ---------- orden ----------
@@ -187,7 +187,7 @@ test('“Mejor valorados” usa ajuste por volumen por fuente y especialidad: un
   const mk = (slug: string, score: number, count: number) => item({slug, url: 'https://www.doctoralia.cl/perfil/' + slug, name: slug.replace(/-/g, ' ') + ' FICTICIO', score, count, consultations: [{address: 'Calle ' + slug + ' 1', commune: 'Providencia', clinicName: null, lat: null, lon: null}]});
   const parts = toCatalogParts([mk('cinco-dos', 5, 2), mk('cuatro-ocho', 4.8, 200), mk('cuatro-cinco', 4.5, 40), mk('cuatro', 4.0, 90)], '2026-10-08', src);
   const c = CatalogSchema.parse({...baseCatalog(), sources: [sourceEntry(cfgFor('doctoralia'), '2026-10-08')], ...parts});
-  const f: Filters = {query: '', commune: '', specialty: '', profession: '', verified: false, favoritesOnly: false, expanded: false, sort: 'rating', ratingSource: '', minCount: 5};
+  const f: Filters = {query: '', commune: '', specialty: 'Cardiología', profession: '', verified: false, favoritesOnly: false, expanded: false, sort: 'rating', ratingSource: '', minCount: 5};
   const order = searchResults(resultsFromCatalog(c, 'professional', null), f, [], c.ratings).map(r => r.id);
   assert.deepEqual(order, ['doctoralia:cuatro-ocho', 'doctoralia:cuatro-cinco', 'doctoralia:cuatro', 'doctoralia:cinco-dos']);
 });
@@ -286,8 +286,8 @@ test('ejecución: sin valoraciones no modifica el catálogo y guarda muestras si
     assert.equal(r.reason, 'no_ratings_parsed_structure_may_have_changed');
     assert.ok((await readFile(t.path)).equals(before));
     const files = await readdir(t.reports);
-    assert.ok(files.includes('doctoralia-sample-1.html') && files.includes('ratings.json'));
-    assert.ok(!/12345678-5/.test(await readFile(join(t.reports, 'doctoralia-sample-1.html'), 'utf8')));
+    assert.ok(files.includes('doctoralia-sample-1.json') && files.includes('ratings.json'));
+    assert.ok(!/12345678-5/.test(await readFile(join(t.reports, 'doctoralia-sample-1.json'), 'utf8')));
   } finally { await rm(t.dir, {recursive: true, force: true}); }
 });
 

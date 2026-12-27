@@ -10,7 +10,7 @@
   "policyUrl": "https://www.doctoralia.cl/terminos-y-condiciones",
   "termsReviewedAt": "2026-10-12",
   "termsNote": "Revisión humana del 12-10-2026: el responsable del repositorio leyó las Condiciones Generales de Contratación de Doctoralia Chile (PDF de junio de 2026, bloqueado para programas por robots.txt) y concluyó que permiten este uso. La revisión vence a los 365 días; después el recorrido se detiene hasta una nueva revisión.",
-  "publishNotes": "Se publica la información visible de cada perfil con consulta en la Región Metropolitana (o atención online declarada en una comuna de la RM): nombre, título, especialidades, consultas (dirección, comuna, coordenadas, teléfonos, sitio web, previsiones, formas de pago y servicios), precios, formación, experiencia, idiomas, enfermedades tratadas, descripción, nota promedio, cantidad de opiniones, las opiniones visibles en el perfil (fecha, nota, verificación, lugar, servicio, texto y respuesta) y las preguntas respondidas. No se guarda el nombre de quien escribe cada opinión ni ningún RUT.",
+  "publishNotes": "Antecedentes profesionales declarados y agregados de opiniones, sujetos a la revisión humana existente del 12-10-2026. No se publican textos de pacientes, respuestas, preguntas ni HTML de diagnóstico. Los precios globales no acreditan aranceles por sede.",
   "sitemapIndex": "/sitemap.xml",
   "sitemapPattern": "/sitemap\\.(doctor(_\\d+)?|new_doctor)\\.xml$",
   "lastOpinionPattern": "/sitemap\\.last_opinion\\.xml$",
@@ -24,5 +24,12 @@
   "maxMinutes": 300,
   "checkpointEvery": 250,
   "timeoutMs": 20000,
-  "maxBytes": 25000000
+  "maxBytes": 25000000,
+  "permissions": {
+    "profile": true,
+    "aggregate": true,
+    "retain": true,
+    "deriveAggregate": true,
+    "patientText": false
+  }
 }

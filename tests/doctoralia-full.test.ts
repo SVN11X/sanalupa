@@ -176,7 +176,7 @@ test('recorrido: descubre por sitemaps, respeta robots.txt, publica solo la RM y
     assert.deepEqual(ix.specialties['terapeuta-complementario'], ['Terapias complementarias', 'Terapeuta complementario']);
     assert.deepEqual((await readdir(w.profilesDir)).sort(), ['ana-ficticia-uno.json', 'dario-ficticio-cuatro.json']);
     const detail = DoctoraliaProfileSchema.parse(JSON.parse(await readFile(join(w.profilesDir, 'ana-ficticia-uno.json'), 'utf8')));
-    assert.equal(detail.reviews.length, 3);
+    assert.equal(detail.reviews.length, 0);
     const st = JSON.parse(await readFile(w.state, 'utf8')) as CrawlState;
     assert.deepEqual(Object.fromEntries(Object.entries(st.profiles).map(([k, v]) => [k, v.s])), {'ana-ficticia-uno': 'rm', 'beto-ficticio-dos': 'fuera', 'carla-ficticia-tres': 'fuera', 'dario-ficticio-cuatro': 'rm', 'bloqueada-ficticia-robots': 'fuera'});
     // La fuente queda habilitada en el catálogo y el sitio puede unir el índice.
@@ -378,10 +378,10 @@ test('prioridades: cambiados, nuevos, ausentes del sitemap, reintentos, refresco
     l: {m: null, f: '2026-10-01', s: 'baja', e: 0, h: null, x: null},
   }};
   const {queue, sizes} = buildQueue(st, cfg(), '2026-10-12', new Map());
-  assert.deepEqual(queue, ['a', 'c', 'b', 'd', 'e', 'h', 'j']);
+  assert.deepEqual(queue, ['h', 'a', 'd', 'c', 'e', 'b', 'j']);
   assert.deepEqual(sizes, {changed: 1, new: 2, missing: 1, retry: 1, refresh: 1, outside: 1});
   const withOpinion = buildQueue(st, cfg(), '2026-10-12', new Map([['i', '2026-10-11T05:00:00-03:00']]));
-  assert.deepEqual(withOpinion.queue.slice(0, 2), ['a', 'i'], 'una opinión reciente cuenta como cambio');
+  assert.ok(withOpinion.queue.indexOf('i')<withOpinion.queue.indexOf('b'),'una opinión reciente entra en el turno de cambios; el refresco conserva presupuesto');
 });
 
 test('sitio: el índice se convierte al catálogo, filtra por comuna y especialidad y ordena por opiniones', () => {

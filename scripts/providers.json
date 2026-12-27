@@ -27,7 +27,7 @@
     "frequency": "local_snapshot_import",
     "reviewedAt": "2026-10-07",
     "license": "ODbL-1.0",
-    "attribution": "\u00a9 OpenStreetMap contributors",
+    "attribution": "© OpenStreetMap contributors",
     "reason": "Enabled for licensed local extracts only. No scheduled access to the OSM editing API."
   },
   "overpass": {
@@ -75,12 +75,9 @@
     "reason": "Formal access and publication authorization required; no API key. Manual official lookup only."
   },
   "doctoralia": {
-    "enabled": false,
-    "domains": [
-      "www.doctoralia.cl"
-    ],
-    "fields": [],
-    "reason": "No integration/republication permission obtained. External links only."
+    "config": "scripts/doctoralia.json",
+    "policy": "scripts/sources/registry.json#doctoralia",
+    "reason": "Canonical access configuration and per-capability permissions; no independent enabled flag."
   },
   "redsalud": {
     "enabled": false,

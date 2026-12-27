@@ -46,7 +46,9 @@ jobs:
       - name: Validar catálogo, índice y fichas
         id: validate
         if: always() && steps.scrape.outcome != 'skipped'
-        run: npm run validate
+        run: |
+          npm run build:snapshot
+          npm run validate
       - name: Guardar datos solo si cambiaron y son válidos
         id: commit
         if: always() && steps.validate.outcome == 'success'

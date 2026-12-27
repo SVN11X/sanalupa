@@ -5,6 +5,7 @@ import {useEffect, useState, type ReactNode} from 'react';
 import {ExternalLink, MapPin, Phone, Video} from 'lucide-react';
 import {safeUrl} from './schema';
 import {DoctoraliaProfileSchema, profileUrl, type DoctoraliaProfile} from './doctoralia';
+import {checkedJson,omitPatientText} from './snapshot';
 import {Stars, formatCount, formatScore} from './ratings';
 
 const clp = new Intl.NumberFormat('es-CL', {style: 'currency', currency: 'CLP', maximumFractionDigits: 0});
@@ -39,18 +40,18 @@ function LongText({text, limit = 700}: {text: string; limit?: number}) {
   </>;
 }
 
-export default function DoctoraliaDetail({slug, checkedAt}: {slug: string; checkedAt: string | null}) {
+export default function DoctoraliaDetail({slug, checkedAt,file}: {slug: string; checkedAt: string | null;file?:{path:string;sha256:string}}) {
   const [data, setData] = useState<DoctoraliaProfile | null>(null);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   useEffect(() => {
     const controller = new AbortController();
     setState('loading'); setData(null);
-    fetch(new URL(`data/doctoralia/perfiles/${encodeURIComponent(slug)}.json`, document.baseURI), {signal: controller.signal})
+    (file?checkedJson(file,document.baseURI,controller.signal):fetch(new URL(`data/doctoralia/perfiles/${encodeURIComponent(slug)}.json`, document.baseURI), {signal: controller.signal})
       .then(r => { if (!r.ok) throw Error(); return r.json(); })
-      .then(raw => { const p = DoctoraliaProfileSchema.safeParse(raw); if (!p.success) throw Error(); setData(p.data); setState('ready'); })
+      ).then(raw => { const p = DoctoraliaProfileSchema.safeParse(raw); if (!p.success) throw Error(); setData(omitPatientText(p.data)); setState('ready'); })
       .catch(e => { if (e.name !== 'AbortError') setState('error'); });
     return () => controller.abort();
-  }, [slug]);
+  }, [slug,file]);
   const url = profileUrl(slug);
   return (
     <section className="doctoralia-detail" aria-labelledby="dd-title" aria-busy={state === 'loading'}>
@@ -66,7 +67,7 @@ export default function DoctoraliaDetail({slug, checkedAt}: {slug: string; check
 
 function DetailBody({p}: {p: DoctoraliaProfile}) {
   const facts: Array<[string, string]> = [];
-  if (p.title) facts.push(['Título que usa', p.title]);
+  if (p.title) facts.push(['Tratamiento usado (no es grado académico)', p.title]);
   if (p.specialties.length) facts.push(['Especialidades anunciadas', p.specialties.map(s => s.label).join(', ')]);
   if (p.subspecialties.length) facts.push(['Se especializa en', p.subspecialties.join(', ')]);
   if (p.patients.length) facts.push(['Pacientes que atiende', p.patients.join(', ')]);
@@ -114,33 +115,16 @@ function DetailBody({p}: {p: DoctoraliaProfile}) {
       {p.certificates.map((c, i) => <Ext key={c} url={c}>Certificado {i + 1}</Ext>)}
     </Block>}
 
-    {(p.qna.count || p.qna.items.length > 0) && <Block title="Preguntas respondidas">
-      {p.qna.count !== null && <p className="meta">{p.qna.count} preguntas respondidas en Doctoralia. Se muestran las que aparecen en el perfil.</p>}
-      {p.qna.items.map((q, i) => <div key={i} className="dd-qna">
-        {q.topic && <p className="eyebrow">{q.topic}</p>}
-        <p className="dd-text"><strong>Pregunta:</strong> {q.question}</p>
-        {q.answer && <p className="dd-text"><strong>Respuesta:</strong> {q.answer}</p>}
-      </div>)}
-      {p.qna.url && <Ext url={p.qna.url}>Todas las respuestas en Doctoralia</Ext>}
-    </Block>}
+
   </>;
 }
 
 function ReviewsBlock({p}: {p: DoctoraliaProfile}) {
   const {score, count, scaleMin, scaleMax, tags} = p.rating;
-  if (!count && !p.reviews.length) return <Block title="Opiniones"><p>Este perfil todavía no tiene opiniones publicadas.</p></Block>;
+  if (!count && !p.reviews.length) return <Block title="Opiniones"><p>No hay un agregado de opiniones disponible en esta ficha. Confirma el dato en la plataforma.</p></Block>;
   return <Block title="Opiniones">
-    <p className="meta">Doctoralia muestra las {p.reviews.length} más recientes{count ? ` de ${formatCount(count)}` : ''}. Para cuidar la privacidad, aquí no se muestra el nombre de quien opina.{score !== null ? ` Promedio publicado: ${formatScore(score)} de ${scaleMax}.` : ''}</p>
+    <p className="meta">Doctoralia informa {count ? formatCount(count) : 'un número desconocido de'} opiniones. Las muestras de texto no representan el historial completo.{score !== null ? ' Promedio publicado: '+formatScore(score)+' de '+scaleMax+'.' : ''}</p>
     {tags.length > 0 && <p className="dd-tags"><span className="meta">Lo que más mencionan:</span> {tags.map(t => <span key={t} className="dd-chip">{t}</span>)}</p>}
-    <ol className="dd-reviews">{p.reviews.map((r, i) => <li key={r.id ?? i}>
-      <p className="dd-review-head">
-        {r.score !== null && <><Stars score={r.score} min={scaleMin} max={scaleMax}/><span className="sr-only">{formatScore(r.score)} de {scaleMax} estrellas.</span></>}
-        {r.date && <time dateTime={r.date}>{longDate(r.date)}</time>}
-        {r.verification && <span className="dd-chip">{r.verification}</span>}
-      </p>
-      {(r.place || r.service) && <p className="meta">{[r.place, r.service].filter(Boolean).join(' · ')}</p>}
-      {r.text && <p className="dd-text">{r.text}</p>}
-      {r.reply && <div className="dd-reply"><p className="meta">Respuesta del profesional{r.reply.date ? `, ${longDate(r.reply.date)}` : ''}</p><p className="dd-text">{r.reply.text}</p></div>}
-    </li>)}</ol>
+    <p>Se publican agregados. Los textos de pacientes y las respuestas se consultan en la plataforma original; no se reproducen aquí.</p>
   </Block>;
 }
