@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "publishedAt": "2026-10-13T10:34:45.508Z",
+  "publishedAt": "2026-12-27T14:38:08.573Z",
   "geography": "37 comunas: criterio funcional INE 2020; ampliación seleccionable a 52 comunas RM",
   "sources": [
     {
@@ -47,7 +47,13 @@
       "reviewedAt": "2026-10-12",
       "attribution": "Datos de perfiles y opiniones tomados de Doctoralia Chile",
       "notes": "Antecedentes profesionales declarados y agregados de opiniones, sujetos a la revisión humana existente del 12-10-2026. No se publican textos de pacientes, respuestas, preguntas ni HTML de diagnóstico. Los precios globales no acreditan aranceles por sede.",
-      "retentionDays": 60
+      "retentionDays": 60,
+      "capabilities": {
+        "profiles": true,
+        "aggregates": true,
+        "deriveAggregates": true,
+        "patientText": false
+      }
     },
     {
       "id": "topdoctors",
