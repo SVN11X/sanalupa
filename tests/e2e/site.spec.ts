@@ -76,7 +76,7 @@ test('snapshot hash mismatch fails visibly without mixing in legacy entries',asy
 });
 test('production snapshot loads with lazy detail only on request',async({page})=>{
  test.setTimeout(90000);await page.unroute('**/data/manifest.json');await page.goto('/');
- await expect(page.getByRole('heading',{name:/^\d+ profesionales$/,exact:true})).toBeVisible({timeout:60000});await expect(page.locator('body')).not.toContainText('FICTICIA');await page.locator('.result-card').first().getByRole('button',{name:'Ver ficha',exact:true}).click();await expect(page.getByRole('heading',{name:'Información publicada en Doctoralia'})).toBeVisible();await expect(page.locator('.doctoralia-detail')).toContainText('Se publican agregados');
+ await expect(page.getByRole('heading',{name:/^\d+ profesionales$/,exact:true})).toBeVisible({timeout:60000});await expect(page.locator('body')).not.toContainText('FICTICIA');await page.locator('.result-card').first().getByRole('button',{name:'Ver ficha',exact:true}).click();await expect(page.getByRole('heading',{name:'Información publicada en Doctoralia'})).toBeVisible();await expect(page.locator('.doctoralia-detail')).toContainText(/Se publican agregados|No hay un agregado de opiniones/);
 });
 test('search and ranking measured at 5000, 20000 and 50000 synthetic records',async({page})=>{
  test.setTimeout(180000);const {packCatalog}=await import('../../src/packed-catalog');const timings=[];

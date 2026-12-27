@@ -12,10 +12,10 @@ test('CLI entry detection handles encoded POSIX paths and excludes imported modu
 });
 
 test('CLI entry detection recognizes Windows drives, spaces and URL control characters',()=>{
- const entry=String.raw`C:\Users\valde\My Drive\Sanalupa #% ñ\scripts\cli.ts`;
- const url='file:///C:/Users/valde/My%20Drive/Sanalupa%20%23%25%20%C3%B1/scripts/cli.ts';
+ const entry=String.raw`C:\Users\usuario\My Drive\Sanalupa #% ñ\scripts\cli.ts`;
+ const url='file:///C:/Users/usuario/My%20Drive/Sanalupa%20%23%25%20%C3%B1/scripts/cli.ts';
  assert.equal(isMain(url,entry,true),true);
- assert.equal(isMain(url,String.raw`C:\Users\valde\other.ts`,true),false);
+ assert.equal(isMain(url,String.raw`C:\Users\usuario\other.ts`,true),false);
 });
 
 test('CLI entry detection recognizes Windows UNC file URLs',()=>{
