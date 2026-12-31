@@ -1,0 +1,23 @@
+# The content of each image. The style and the icons live in SVN11X/standards. Never edit an SVG by hand.
+# From a clone of standards: python scripts/diagrams.py build --folder ../sanalupa/docs/images
+
+diagrams:
+  capture-search:
+    format: capture
+    file: search
+    date: 2026-12-30
+    title: {es: "¿Dónde empieza la búsqueda?", en: "Where does the search start?"}
+    alt:
+      es: "La página Salud Cerca Santiago con su buscador y la cantidad de profesionales y centros."
+      en: "The Salud Cerca Santiago page with its search box and the number of professionals and centers."
+
+  how-it-works:
+    format: steps
+    title: {es: "¿De dónde sale cada dato?", en: "Where does each fact come from?"}
+    alt:
+      es: "Los datos salen de OpenStreetMap y Doctoralia, se guardan en archivos de la página y tu navegador busca en ellos."
+      en: "The data comes from OpenStreetMap and Doctoralia, is kept in files of the page and your browser searches them."
+    cards:
+      - {role: neutral, icon: web, es: ["Dos fuentes", "mapa y directorio"], en: ["Two sources", "map and directory"]}
+      - {role: work, icon: database, es: ["Archivos", "de la misma página"], en: ["Files", "of the page itself"]}
+      - {role: ok, icon: search, es: ["Tu navegador", "filtra y ordena"], en: ["Your browser", "filters and sorts"]}
